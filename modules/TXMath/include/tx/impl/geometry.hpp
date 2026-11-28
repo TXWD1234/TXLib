@@ -7,6 +7,8 @@
 #include <cmath>
 #include <concepts>
 #include <ostream>
+#include <type_traits>
+#include <utility>
 
 namespace tx {
 
@@ -106,48 +108,52 @@ public:
 	T x{}, y{}, z{};
 };
 
+// ================ Generic Operators ================
+
 // DevNote: Move to foundation?
 namespace impl {
-template <size_t Num, std::invocable<size_t> Func>
+template <size_t Num, std::invocable<std::integral_constant<size_t, 0>> Func>
 constexpr void iterateIndexSequence(Func&& f) {
-	for (size_t i = 0; i < Num; i++) f(i);
+	[&]<size_t... Is>(std::index_sequence<Is...>) {
+		(static_cast<void>(f(std::integral_constant<size_t, Is>{})), ...);
+	}(std::make_index_sequence<Num>());
 }
 } // namespace impl
 
-// anyone who looked at this must take a moment of silence for it
-// template <size_t D, class T>
-// Vec<D, T> operator+(Vec<D, T> a, Vec<D, T> b) {
-// 	return [a, b]<size_t... Is>(std::index_sequence<Is...>) { return Vec<D, T>((a[Is] + b[Is])...); }(std::make_index_sequence<D>());
-// }
-
 template <size_t D, class T>
 constexpr Vec<D, T>& operator+=(Vec<D, T>& a, const Vec<D, T>& b) {
-	impl::iterateIndexSequence<D>([&](size_t i) { a[i] += b[i]; });
+	impl::iterateIndexSequence<D>(
+	    [&]<size_t I>(std::integral_constant<size_t, I>) { a[I] += b[I]; });
 	return a;
 }
 template <size_t D, class T>
 constexpr Vec<D, T>& operator-=(Vec<D, T>& a, const Vec<D, T>& b) {
-	impl::iterateIndexSequence<D>([&](size_t i) { a[i] -= b[i]; });
+	impl::iterateIndexSequence<D>(
+	    [&]<size_t I>(std::integral_constant<size_t, I>) { a[I] -= b[I]; });
 	return a;
 }
 template <size_t D, class T>
 constexpr Vec<D, T>& operator*=(Vec<D, T>& a, const Vec<D, T>& b) {
-	impl::iterateIndexSequence<D>([&](size_t i) { a[i] *= b[i]; });
+	impl::iterateIndexSequence<D>(
+	    [&]<size_t I>(std::integral_constant<size_t, I>) { a[I] *= b[I]; });
 	return a;
 }
 template <size_t D, class T, std::convertible_to<T> U>
 constexpr Vec<D, T>& operator*=(Vec<D, T>& a, U s) {
-	impl::iterateIndexSequence<D>([&](size_t i) { a[i] *= static_cast<T>(s); });
+	impl::iterateIndexSequence<D>(
+	    [&]<size_t I>(std::integral_constant<size_t, I>) { a[I] *= static_cast<T>(s); });
 	return a;
 }
 template <size_t D, class T>
 constexpr Vec<D, T>& operator/=(Vec<D, T>& a, const Vec<D, T>& b) {
-	impl::iterateIndexSequence<D>([&](size_t i) { a[i] /= b[i]; });
+	impl::iterateIndexSequence<D>(
+	    [&]<size_t I>(std::integral_constant<size_t, I>) { a[I] /= b[I]; });
 	return a;
 }
 template <size_t D, class T, std::convertible_to<T> U>
 constexpr Vec<D, T>& operator/=(Vec<D, T>& a, U s) {
-	impl::iterateIndexSequence<D>([&](size_t i) { a[i] /= static_cast<T>(s); });
+	impl::iterateIndexSequence<D>(
+	    [&]<size_t I>(std::integral_constant<size_t, I>) { a[I] /= static_cast<T>(s); });
 	return a;
 }
 
@@ -166,12 +172,171 @@ constexpr Vec<D, T> operator/(Vec<D, T> a, const Vec<D, T>& b) { return a /= b; 
 template <size_t D, class T, std::convertible_to<T> U>
 constexpr Vec<D, T> operator/(Vec<D, T> a, U b) { return a /= b; }
 
-
 template <size_t D, class T>
 constexpr Vec<D, T> operator-(Vec<D, T> v) {
-	impl::iterateIndexSequence<D>([&](size_t i) { v[i] = -v[i]; });
+	impl::iterateIndexSequence<D>(
+	    [&]<size_t I>(std::integral_constant<size_t, I>) { v[I] = -v[I]; });
 	return v;
 }
+
+// ================ Specialized Operators ================
+
+template <class T>
+constexpr Vec<2, T>& operator+=(Vec<2, T>& a, Vec<2, T> b) {
+	a.x += b.x;
+	a.y += b.y;
+	return a;
+}
+template <class T>
+constexpr Vec<2, T>& operator-=(Vec<2, T>& a, Vec<2, T> b) {
+	a.x -= b.x;
+	a.y -= b.y;
+	return a;
+}
+template <class T>
+constexpr Vec<2, T>& operator*=(Vec<2, T>& a, Vec<2, T> b) {
+	a.x *= b.x;
+	a.y *= b.y;
+	return a;
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<2, T>& operator*=(Vec<2, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	a.x *= scalar;
+	a.y *= scalar;
+	return a;
+}
+template <class T>
+constexpr Vec<2, T>& operator/=(Vec<2, T>& a, Vec<2, T> b) {
+	a.x /= b.x;
+	a.y /= b.y;
+	return a;
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<2, T>& operator/=(Vec<2, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	a.x /= scalar;
+	a.y /= scalar;
+	return a;
+}
+
+template <class T>
+constexpr Vec<2, T> operator+(Vec<2, T> a, Vec<2, T> b) {
+	return { a.x + b.x, a.y + b.y };
+}
+template <class T>
+constexpr Vec<2, T> operator-(Vec<2, T> a, Vec<2, T> b) {
+	return { a.x - b.x, a.y - b.y };
+}
+template <class T>
+constexpr Vec<2, T> operator*(Vec<2, T> a, Vec<2, T> b) {
+	return { a.x * b.x, a.y * b.y };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<2, T> operator*(Vec<2, T> a, U s) {
+	const T scalar = static_cast<T>(s);
+	return { a.x * scalar, a.y * scalar };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<2, T> operator*(U s, Vec<2, T> a) {
+	const T scalar = static_cast<T>(s);
+	return { scalar * a.x, scalar * a.y };
+}
+template <class T>
+constexpr Vec<2, T> operator/(Vec<2, T> a, Vec<2, T> b) {
+	return { a.x / b.x, a.y / b.y };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<2, T> operator/(Vec<2, T> a, U s) {
+	const T scalar = static_cast<T>(s);
+	return { a.x / scalar, a.y / scalar };
+}
+template <class T>
+constexpr Vec<2, T> operator-(Vec<2, T> v) {
+	return { -v.x, -v.y };
+}
+
+template <class T>
+constexpr Vec<3, T>& operator+=(Vec<3, T>& a, const Vec<3, T>& b) {
+	a.x += b.x;
+	a.y += b.y;
+	a.z += b.z;
+	return a;
+}
+template <class T>
+constexpr Vec<3, T>& operator-=(Vec<3, T>& a, const Vec<3, T>& b) {
+	a.x -= b.x;
+	a.y -= b.y;
+	a.z -= b.z;
+	return a;
+}
+template <class T>
+constexpr Vec<3, T>& operator*=(Vec<3, T>& a, const Vec<3, T>& b) {
+	a.x *= b.x;
+	a.y *= b.y;
+	a.z *= b.z;
+	return a;
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<3, T>& operator*=(Vec<3, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	a.x *= scalar;
+	a.y *= scalar;
+	a.z *= scalar;
+	return a;
+}
+template <class T>
+constexpr Vec<3, T>& operator/=(Vec<3, T>& a, const Vec<3, T>& b) {
+	a.x /= b.x;
+	a.y /= b.y;
+	a.z /= b.z;
+	return a;
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<3, T>& operator/=(Vec<3, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	a.x /= scalar;
+	a.y /= scalar;
+	a.z /= scalar;
+	return a;
+}
+
+template <class T>
+constexpr Vec<3, T> operator+(const Vec<3, T>& a, const Vec<3, T>& b) {
+	return { a.x + b.x, a.y + b.y, a.z + b.z };
+}
+template <class T>
+constexpr Vec<3, T> operator-(const Vec<3, T>& a, const Vec<3, T>& b) {
+	return { a.x - b.x, a.y - b.y, a.z - b.z };
+}
+template <class T>
+constexpr Vec<3, T> operator*(const Vec<3, T>& a, const Vec<3, T>& b) {
+	return { a.x * b.x, a.y * b.y, a.z * b.z };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<3, T> operator*(const Vec<3, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	return { a.x * scalar, a.y * scalar, a.z * scalar };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<3, T> operator*(U s, const Vec<3, T>& a) {
+	const T scalar = static_cast<T>(s);
+	return { scalar * a.x, scalar * a.y, scalar * a.z };
+}
+template <class T>
+constexpr Vec<3, T> operator/(const Vec<3, T>& a, const Vec<3, T>& b) {
+	return { a.x / b.x, a.y / b.y, a.z / b.z };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<3, T> operator/(const Vec<3, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	return { a.x / scalar, a.y / scalar, a.z / scalar };
+}
+template <class T>
+constexpr Vec<3, T> operator-(const Vec<3, T>& v) {
+	return { -v.x, -v.y, -v.z };
+}
+
 
 inline namespace primitives {
 using vec2 = Vec<2, f32>;
@@ -196,17 +361,17 @@ inline std::ostream& operator<<(std::ostream& in_cout, const Coord& in_coord) {
 // ################ Constants ################
 // clang-format off
 
-constexpr vec2 IHat      {1.0f, 0.0f};
-constexpr vec2 JHat      {0.0f, 1.0f};
-constexpr vec2 Origin    {0.0f, 0.0f};
-constexpr vec2 InvalidVec{NAN , NAN };
+inline constexpr vec2 IHat      {1.0f, 0.0f};
+inline constexpr vec2 JHat      {0.0f, 1.0f};
+inline constexpr vec2 Origin    {0.0f, 0.0f};
+inline constexpr vec2 InvalidVec{NAN , NAN };
 
-constexpr vec2 TopRight   {  1.0f,  1.0f };
-constexpr vec2 TopLeft    { -1.0f,  1.0f };
-constexpr vec2 BottomLeft { -1.0f, -1.0f };
-constexpr vec2 BottomRight{  1.0f, -1.0f };
+inline constexpr vec2 TopRight   {  1.0f,  1.0f };
+inline constexpr vec2 TopLeft    { -1.0f,  1.0f };
+inline constexpr vec2 BottomLeft { -1.0f, -1.0f };
+inline constexpr vec2 BottomRight{  1.0f, -1.0f };
 
-constexpr vec2 directionVec[] = {
+inline constexpr vec2 directionVec[] = {
     {  1.0f,  0.0f },
     {  1.0f,  1.0f },
     {  0.0f,  1.0f },
@@ -217,7 +382,7 @@ constexpr vec2 directionVec[] = {
     {  1.0f, -1.0f }
 };
 
-constexpr Coord _8wayIncrement[] = {
+inline constexpr Coord _8wayIncrement[] = {
     {  1,  0 },
     {  1,  1 },
     {  0,  1 },
@@ -227,16 +392,16 @@ constexpr Coord _8wayIncrement[] = {
     {  0, -1 },
     {  1, -1 }
 };
-constexpr Coord _4wayIncrement[] = {
+inline constexpr Coord _4wayIncrement[] = {
 	{  1,  0 },
 	{ -1,  0 },
 	{  0,  1 },
 	{  0, -1 }
 };
-constexpr int _2wayIncrement[] = {
+inline constexpr int _2wayIncrement[] = {
 	1, -1
 };
-constexpr Coord CoordOrigin{ 0, 0 };
+inline constexpr Coord CoordOrigin{ 0, 0 };
 // clang-format on
 } // namespace tx
 
