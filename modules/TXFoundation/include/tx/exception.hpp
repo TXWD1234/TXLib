@@ -4,7 +4,6 @@
 #pragma once
 #include "tx/build_config.hpp"
 #include "tx/type_traits.hpp"
-#include "tx/upset.hpp"
 #include <concepts>
 #include <source_location>
 #include <stdexcept>
