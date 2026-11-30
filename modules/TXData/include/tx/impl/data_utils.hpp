@@ -164,7 +164,7 @@ template <class T, class... Args>
     requires std::constructible_from<T, Args...>
 inline T* construct(u8* ptr, Args&&... args) {
 	return std::construct_at(
-	    reinterpret_cast<T>(ptr), std::forward<Args>(args)...);
+	    reinterpret_cast<T*>(ptr), std::forward<Args>(args)...);
 }
 
 constexpr u32 ByteSize = 8;
