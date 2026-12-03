@@ -3,6 +3,7 @@
 
 #pragma once
 #include "tx/build_config.hpp"
+#include "tx/impl/numeric_utils.hpp"
 #include "tx/type_traits.hpp"
 #include <concepts>
 #include <source_location>
@@ -145,6 +146,14 @@ inline auto buffer_valid(T* ptr, u32 size) {
 		[=] { return std::format(
 		          "Invalid buffer. Pointer is null or size is zero. ptr = {}; size = {}",
 		          static_cast<const void*>(ptr), size); }
+	};
+}
+inline auto is_power_two(u32 value) {
+	return AssertPreset{
+		[=] { return tx::isPowTwo(value); },
+		[=] { return std::format(
+		          "Invalid value. Value is not power of two. value = {}",
+		          value); }
 	};
 }
 

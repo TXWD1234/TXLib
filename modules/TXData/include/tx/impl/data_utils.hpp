@@ -98,23 +98,38 @@ struct alignas(CacheLineSize) alignas(T) CacheLineStorage {
 	std::byte data[ElementCount * sizeof(T)];
 };
 
+constexpr inline u64 nextAlign(u64 index, u64 align) {
+	impl::assert_impl(impl::assert::is_power_two(align));
+	return (index + align - 1) & ~(align - 1);
+}
+template <class T>
+constexpr inline u64 nextAlign(u64 index) {
+	return nextAlign(index, alignof(T));
+}
+constexpr inline u8* nextAlign(u8* ptr, u64 align) {
+	return reinterpret_cast<u8*>(static_cast<uintptr_t>(
+	    nextAlign(reinterpret_cast<uintptr_t>(ptr), align)));
+}
 template <class T>
 constexpr inline u8* nextAlign(u8* ptr) {
-	return reinterpret_cast<u8*>(
-	    (reinterpret_cast<uintptr_t>(ptr) + alignof(T) - 1) &
-	    ~(uintptr_t)(alignof(T) - 1));
+	return nextAlign(ptr, alignof(T));
 }
-constexpr inline u8* nextAlign(u8* ptr, u32 align) {
-	return reinterpret_cast<u8*>(
-	    (reinterpret_cast<uintptr_t>(ptr) + align - 1) &
-	    ~(uintptr_t)(align - 1));
+
+constexpr inline u64 lastAlign(u64 index, u64 align) {
+	impl::assert_impl(impl::assert::is_power_two(align));
+	return index & ~(align - 1);
 }
 template <class T>
-constexpr inline u32 nextAlign(u32 index) {
-	return (index + alignof(T) - 1) & ~(u32)(alignof(T) - 1);
+constexpr inline u64 lastAlign(u64 index) {
+	return lastAlign(index, alignof(T));
 }
-constexpr inline u32 nextAlign(u32 index, u32 align) {
-	return (index + align - 1) & ~(align - 1);
+constexpr inline u8* lastAlign(u8* ptr, u64 align) {
+	return reinterpret_cast<u8*>(static_cast<uintptr_t>(
+	    lastAlign(reinterpret_cast<uintptr_t>(ptr), align)));
+}
+template <class T>
+constexpr inline u8* lastAlign(u8* ptr) {
+	return lastAlign(ptr, alignof(T));
 }
 
 struct IndexRange {
