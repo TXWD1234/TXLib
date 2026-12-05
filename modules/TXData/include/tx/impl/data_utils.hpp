@@ -114,6 +114,22 @@ template <class T>
 constexpr inline u8* nextAlign(u8* ptr) {
 	return nextAlign(ptr, alignof(T));
 }
+template <class T>
+constexpr inline T* nextAlign(T* ptr, u64 align) {
+	impl::assert_impl(
+	    [=] { return align >= alignof(T); },
+	    [=] { return std::format(
+		          "Bad align. Target align smaller then original align. "
+		          "targetAlign = {}; originalAlign = {}",
+		          align, alignof(T)); });
+	return reinterpret_cast<T*>(
+	    nextAlign(reinterpret_cast<u8*>(ptr), align));
+}
+template <class T, class U>
+    requires(alignof(U) >= alignof(T))
+constexpr inline T* nextAlign(T* ptr) {
+	return nextAlign(ptr, alignof(U));
+}
 
 constexpr inline u64 lastAlign(u64 index, u64 align) {
 	impl::assert_impl(impl::assert::is_power_two(align));
@@ -130,6 +146,13 @@ constexpr inline u8* lastAlign(u8* ptr, u64 align) {
 template <class T>
 constexpr inline u8* lastAlign(u8* ptr) {
 	return lastAlign(ptr, alignof(T));
+}
+
+template <class T>
+constexpr inline T* consumeBuffer(T*& ptr, u32 size) {
+	T* old = ptr;
+	ptr += size;
+	return old;
 }
 
 struct IndexRange {

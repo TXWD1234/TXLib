@@ -58,6 +58,7 @@ private:
  */
 template <class T>
 struct BasicSpan {
+	BasicSpan() = default;
 	BasicSpan(T* begin, T* end)
 	    : data(begin), size(static_cast<u32>(end - begin)) {}
 	BasicSpan(std::span<T> buffer)
