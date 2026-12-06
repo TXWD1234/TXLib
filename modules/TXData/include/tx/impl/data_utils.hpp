@@ -149,6 +149,13 @@ constexpr inline u8* lastAlign(u8* ptr) {
 }
 
 template <class T>
+    requires(!std::same_as<T, u8>)
+constexpr inline T* consumeBuffer(u8*& ptr, u32 count) {
+	T* old = reinterpret_cast<T*>(ptr);
+	ptr += count * sizeof(T);
+	return old;
+}
+template <class T>
 constexpr inline T* consumeBuffer(T*& ptr, u32 size) {
 	T* old = ptr;
 	ptr += size;
