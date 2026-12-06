@@ -67,6 +67,20 @@ struct BasicSpan {
 	BasicSpan(const BasicStorage<T, A>& buffer)
 	    : data(buffer.data), size(buffer.size) {}
 
+	BasicSpan& operator=(std::span<T> buffer) {
+		data = buffer.data();
+		size = buffer.size();
+	}
+	template <class A>
+	BasicSpan& operator=(const BasicStorage<T, A>& buffer) {
+		data = buffer.data;
+		size = buffer.size;
+	}
+
+	bool operator==(const BasicSpan<T>& other) const {
+		return other.data == data && other.size == size;
+	}
+
 	operator std::span<T>() const { return std::span<T>(data, data + size); }
 
 	T* data = nullptr;
