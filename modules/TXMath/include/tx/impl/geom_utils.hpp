@@ -5,6 +5,7 @@
 #include "tx/basic_types.hpp"
 #include "tx/impl/geometry.hpp"
 #include "tx/impl/numeric_utils.hpp"
+#include "tx/type_traits.hpp"
 #include <cmath>
 
 namespace tx {
@@ -68,21 +69,37 @@ constexpr ivec2 find8wayDir(ivec2 vec) {
 		vec.y == 0 ? 0 : sign(vec.y)
 	};
 }
-constexpr vec2 selectShortest(vec2 can1, vec2 can2, vec2 origin) {
+
+template <class T>
+constexpr Vec<2, T> min(Vec<2, T> a, Vec<2, T> b) {
+	return Vec<2, T>(std::min(a.x, b.x), std::min(a.y, b.y));
+}
+template <class T>
+constexpr Vec<2, T> max(Vec<2, T> a, Vec<2, T> b) {
+	return Vec<2, T>(std::max(a.x, b.x), std::max(a.y, b.y));
+}
+template <class T>
+constexpr Vec<2, T> clamp(Vec<2, T> val, Vec<2, T> min, Vec<2, T> max) {
+	return Vec<2, T>(std::clamp(val.x, min.x, max.x),
+	                 std::clamp(val.y, min.y, max.y));
+}
+
+constexpr vec2
+selectShortest(vec2 can1, vec2 can2, vec2 origin) {
 	return lengthsq(origin - can1) < lengthsq(origin - can2) ? can1 : can2;
 }
 constexpr vec2 selectLongest(vec2 can1, vec2 can2, vec2 origin) {
 	return lengthsq(origin - can1) > lengthsq(origin - can2) ? can1 : can2;
 }
 // (NDC) Normalized Device Coordinates, also known as the [-1, 1] range, is
-// which OpenGL used for it's coordinate system
+// which OpenGL use for it's coordinate system
 constexpr vec2 worldToNDC(vec2 worldPos, f32 scale) {
 	return worldPos * 2.0f * (1.0f / scale) - vec2(1.0f);
 }
 // (NDC) Normalized Device Coordinates, also known as the [-1, 1] range, is
-// which OpenGL used for it's coordinate system
+// which OpenGL use for it's coordinate system
 constexpr vec2 NDCtoWorld(vec2 ndcPos, f32 scale) {
-	return ((ndcPos + vec2(1.0f)) / 2.0f) * scale;
+	return (ndcPos + vec2(1.0f)) * (0.5f * scale);
 }
 constexpr bool negligible(f32 in) { return std::fabs(in) <= epsilon; }
 constexpr bool negligible(vec2 in) { return negligible(in.x) && negligible(in.y); }
