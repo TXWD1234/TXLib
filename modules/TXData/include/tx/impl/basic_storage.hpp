@@ -45,6 +45,10 @@ struct BasicStorage {
 	const T* begin() const { return data; }
 	T* end() { return data + size; }
 	const T* end() const { return data + size; }
+	T& front() { return *data; }
+	const T& front() const { return *data; }
+	T& back() { return *(data + size - 1); }
+	const T& back() const { return *(data + size - 1); }
 	T& operator[](u32 index) { return data[index]; }
 	const T& operator[](u32 index) const { return data[index]; }
 
@@ -100,6 +104,10 @@ struct BasicSpan {
 	const T* begin() const { return data; }
 	T* end() { return data + size; }
 	const T* end() const { return data + size; }
+	T& front() { return *data; }
+	const T& front() const { return *data; }
+	T& back() { return *(data + size - 1); }
+	const T& back() const { return *(data + size - 1); }
 	T& operator[](u32 index) { return data[index]; }
 	const T& operator[](u32 index) const { return data[index]; }
 
