@@ -115,6 +115,7 @@ constexpr inline u8* nextAlign(u8* ptr) {
 	return nextAlign(ptr, alignof(T));
 }
 template <class T>
+    requires(!std::same_as<T, u8>)
 constexpr inline T* nextAlign(T* ptr, u64 align) {
 	impl::assert_impl(
 	    [=] { return align >= alignof(T); },
@@ -126,7 +127,7 @@ constexpr inline T* nextAlign(T* ptr, u64 align) {
 	    nextAlign(reinterpret_cast<u8*>(ptr), align));
 }
 template <class T, class U>
-    requires(alignof(U) >= alignof(T))
+    requires(!std::same_as<T, u8> && alignof(U) >= alignof(T))
 constexpr inline T* nextAlign(T* ptr) {
 	return nextAlign(ptr, alignof(U));
 }

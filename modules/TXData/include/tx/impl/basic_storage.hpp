@@ -40,6 +40,14 @@ struct BasicStorage {
 
 	operator std::span<T>() const { return std::span<T>(data, data + size); }
 
+	bool empty() const { return size == 0; }
+	T* begin() { return data; }
+	const T* begin() const { return data; }
+	T* end() { return data + size; }
+	const T* end() const { return data + size; }
+	T& operator[](u32 index) { return data[index]; }
+	const T& operator[](u32 index) const { return data[index]; }
+
 	T* data = nullptr;
 	u32 size = 0;
 	[[no_unique_address]] Allocator allocator;
@@ -59,6 +67,8 @@ private:
 template <class T>
 struct BasicSpan {
 	BasicSpan() = default;
+	BasicSpan(T* data_, u32 size_)
+	    : data(data_), size(size_) {}
 	BasicSpan(T* begin, T* end)
 	    : data(begin), size(static_cast<u32>(end - begin)) {}
 	BasicSpan(std::span<T> buffer)
@@ -70,11 +80,13 @@ struct BasicSpan {
 	BasicSpan& operator=(std::span<T> buffer) {
 		data = buffer.data();
 		size = buffer.size();
+		return *this;
 	}
 	template <class A>
 	BasicSpan& operator=(const BasicStorage<T, A>& buffer) {
 		data = buffer.data;
 		size = buffer.size;
+		return *this;
 	}
 
 	bool operator==(const BasicSpan<T>& other) const {
@@ -82,6 +94,14 @@ struct BasicSpan {
 	}
 
 	operator std::span<T>() const { return std::span<T>(data, data + size); }
+
+	bool empty() const { return size == 0; }
+	T* begin() { return data; }
+	const T* begin() const { return data; }
+	T* end() { return data + size; }
+	const T* end() const { return data + size; }
+	T& operator[](u32 index) { return data[index]; }
+	const T& operator[](u32 index) const { return data[index]; }
 
 	T* data = nullptr;
 	u32 size = 0;
