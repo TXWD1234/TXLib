@@ -149,6 +149,7 @@ constexpr inline u8* lastAlign(u8* ptr) {
 	return lastAlign(ptr, alignof(T));
 }
 
+namespace impl {
 template <class T>
     requires(!std::same_as<T, u8>)
 constexpr inline T* consumeBuffer(u8*& ptr, u32 count) {
@@ -157,9 +158,37 @@ constexpr inline T* consumeBuffer(u8*& ptr, u32 count) {
 	return old;
 }
 template <class T>
-constexpr inline T* consumeBuffer(T*& ptr, u32 size) {
+constexpr inline T* consumeBuffer(T*& ptr, u32 count) {
 	T* old = ptr;
-	ptr += size;
+	ptr += count;
+	return old;
+}
+} // namespace impl
+template <class T>
+    requires(!std::same_as<T, u8>)
+constexpr inline std::span<T> consumeBuffer(u8*& ptr, u32 count) {
+	return std::span(impl::consumeBuffer<T>(ptr, count), count);
+}
+template <class T>
+constexpr inline std::span<T> consumeBuffer(T*& ptr, u32 size) {
+	return std::span(impl::consumeBuffer(ptr, size), size);
+}
+template <class T>
+    requires(!std::same_as<T, u8>)
+constexpr inline std::span<T> consumeBuffer(std::span<u8>& buffer, u32 count) {
+	const u32 byteSize = count * sizeof(T);
+	impl::assert_impl([&] { return buffer.size() >= byteSize; });
+
+	T* old = reinterpret_cast<T*>(buffer.data());
+	buffer = buffer.subspan(byteSize);
+	return std::span(old, count);
+}
+template <class T>
+constexpr inline std::span<T> consumeBuffer(std::span<T>& buffer, u32 count) {
+	impl::assert_impl([&] { return buffer.size() >= count; });
+
+	std::span<T> old = buffer.first(count);
+	buffer = buffer.subspan(count);
 	return old;
 }
 
