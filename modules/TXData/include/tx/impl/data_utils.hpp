@@ -166,26 +166,28 @@ constexpr inline T* consumeBuffer(T*& ptr, u32 count) {
 } // namespace impl
 template <class T>
     requires(!std::same_as<T, u8>)
-constexpr inline std::span<T> consumeBuffer(u8*& ptr, u32 count) {
-	return std::span(impl::consumeBuffer<T>(ptr, count), count);
+constexpr inline std::span<T> consumeBuffer(u8*& buffer, u32& bufferSize, u32 count) {
+	impl::assert_impl(impl::assert::bad_expansion(0, bufferSize, count * sizeof(T)));
+	bufferSize -= count * sizeof(T);
+	return std::span(impl::consumeBuffer<T>(buffer, count), count);
 }
 template <class T>
-constexpr inline std::span<T> consumeBuffer(T*& ptr, u32 size) {
-	return std::span(impl::consumeBuffer(ptr, size), size);
+constexpr inline std::span<T> consumeBuffer(T*& buffer, u32& bufferSize, u32 size) {
+	impl::assert_impl(impl::assert::bad_expansion(0, bufferSize, size));
+	bufferSize -= size;
+	return std::span(impl::consumeBuffer(buffer, size), size);
 }
 template <class T>
     requires(!std::same_as<T, u8>)
 constexpr inline std::span<T> consumeBuffer(std::span<u8>& buffer, u32 count) {
-	const u32 byteSize = count * sizeof(T);
-	impl::assert_impl([&] { return buffer.size() >= byteSize; });
-
+	impl::assert_impl(impl::assert::bad_expansion(0, buffer.size(), count * sizeof(T)));
 	T* old = reinterpret_cast<T*>(buffer.data());
-	buffer = buffer.subspan(byteSize);
+	buffer = buffer.subspan(count * sizeof(T));
 	return std::span(old, count);
 }
 template <class T>
 constexpr inline std::span<T> consumeBuffer(std::span<T>& buffer, u32 count) {
-	impl::assert_impl([&] { return buffer.size() >= count; });
+	impl::assert_impl(impl::assert::bad_expansion(0, buffer.size(), count));
 
 	std::span<T> old = buffer.first(count);
 	buffer = buffer.subspan(count);
