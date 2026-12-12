@@ -366,11 +366,6 @@ inline constexpr vec2 JHat      {0.0f, 1.0f};
 inline constexpr vec2 Origin    {0.0f, 0.0f};
 inline constexpr vec2 InvalidVec{NAN , NAN };
 
-inline constexpr vec2 TopRight   {  1.0f,  1.0f };
-inline constexpr vec2 TopLeft    { -1.0f,  1.0f };
-inline constexpr vec2 BottomLeft { -1.0f, -1.0f };
-inline constexpr vec2 BottomRight{  1.0f, -1.0f };
-
 inline constexpr vec2 directionVec[] = {
     {  1.0f,  0.0f },
     {  1.0f,  1.0f },
