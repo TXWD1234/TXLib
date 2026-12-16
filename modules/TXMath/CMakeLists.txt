@@ -11,4 +11,5 @@ tx_txlib_module(
 		"geom_utils.hpp"
 		"numeric_utils.hpp"
 		"geom_util_classes.hpp"
+		"geom_utils_3d.hpp"
 )

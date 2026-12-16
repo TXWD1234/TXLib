@@ -20,7 +20,7 @@ inline vec2 toVec2(ivec2 in) {
 	             static_cast<f32>(in.y) };
 }
 
-constexpr f32 dot(vec2 a, vec2 B) { return a.x * B.x + a.y * B.y; }
+constexpr f32 dot(vec2 a, vec2 b) { return a.x * b.x + a.y * b.y; }
 constexpr f32 length(vec2 v) { return std::sqrt(sq(v.x) + sq(v.y)); }
 constexpr f32 lengthsq(vec2 v) { return dot(v, v); }
 constexpr vec2 normalize(vec2 v, f32 dist) { return vec2(v.x / dist, v.y / dist); }
@@ -84,8 +84,7 @@ constexpr Vec<2, T> clamp(Vec<2, T> val, Vec<2, T> min, Vec<2, T> max) {
 	                 std::clamp(val.y, min.y, max.y));
 }
 
-constexpr vec2
-selectShortest(vec2 can1, vec2 can2, vec2 origin) {
+constexpr vec2 selectShortest(vec2 can1, vec2 can2, vec2 origin) {
 	return lengthsq(origin - can1) < lengthsq(origin - can2) ? can1 : can2;
 }
 constexpr vec2 selectLongest(vec2 can1, vec2 can2, vec2 origin) {
