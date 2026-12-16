@@ -2,6 +2,7 @@
 // Module: TXData
 
 #pragma once
+// IWYU pragma: begin_exports
 #include "tx/impl/parted_array.hpp"
 #include "tx/impl/circular_array.hpp"
 #include "tx/impl/sorted_array.hpp"
@@ -17,6 +18,7 @@
 #include "tx/impl/hash_set.hpp"
 #include "tx/impl/freelist.hpp"
 #include "tx/impl/parted_view.hpp"
+// IWYU pragma: end_exports
 
 /**
  * Terminology:
