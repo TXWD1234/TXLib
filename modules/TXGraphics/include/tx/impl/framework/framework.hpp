@@ -162,8 +162,13 @@ public:
 
 			std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
 			if (std::chrono::duration<f64>(currentTime - lastStatTime).count() >= 1.0) {
+				fpsAvg = (fpsAvg * statCounter + fps) / (statCounter + 1);
+				statCounter++;
 				if constexpr (mode & Mode::PrintFrameRate) {
-					std::cout << "FPS: " << fps << " | UPS: " << ups << std::endl;
+					std::cout << "FPS: " << fps
+					          << " | UPS: " << ups
+					          << " | FPS AVG: " << fpsAvg
+					          << std::endl;
 				}
 				fps = 0;
 				ups = 0;
@@ -184,6 +189,8 @@ private:
 	FrameworkConfig m_config;
 
 	u32 fps = 0, ups = 0;
+	u32 statCounter = 0;
+	f64 fpsAvg = 0;
 
 private:
 	// ================ Helper ================
