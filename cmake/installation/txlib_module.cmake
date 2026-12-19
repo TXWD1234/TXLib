@@ -42,7 +42,7 @@ function(tx_txlib_module)
     cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 	
 	if(NOT TXLib_INSTALLATION_MODULE_NAME)
-		tx_error_log(FALSE
+		tx_log_error(FALSE
 			"Variable TXLib_INSTALLATION_MODULE_NAME does not exist."
 		    "  Hint: Not added by `add_txlib.cmake` nor `setup.cmake`.")
 	endif()
@@ -50,10 +50,10 @@ function(tx_txlib_module)
 
 	# parameter integrity check
 	if(NOT ARG_LIB_TYPE)
-		tx_error_log("${TXLib_MODULE_NAME}" "Failed to declare module. Missing mandatory parameter: LIB_TYPE.")
+		tx_log_error("${TXLib_MODULE_NAME}" "Failed to declare module. Missing mandatory parameter: LIB_TYPE.")
 	endif()
 	if(NOT ARG_PUBLIC_HEADERS)
-		tx_error_log("${TXLib_MODULE_NAME}" "Failed to declare module. Missing mandatory parameter: PUBLIC_HEADERS.")
+		tx_log_error("${TXLib_MODULE_NAME}" "Failed to declare module. Missing mandatory parameter: PUBLIC_HEADERS.")
 	endif()
 
 	# to defend against being included multiple times
@@ -62,7 +62,7 @@ function(tx_txlib_module)
 	endif()
 	# to defend against invalid add_subdirectories calls not from add_txlib.cmake
 	if(NOT TXLib_SOURCE_DIR OR NOT TXLib_BINARY_DIR)
-		tx_error_log("${TXLib_MODULE_NAME}" "Variable TXLib_SOURCE_DIR or TXLib_BINARY_DIR does not exist."
+		tx_log_error("${TXLib_MODULE_NAME}" "Variable TXLib_SOURCE_DIR or TXLib_BINARY_DIR does not exist."
 		                                    "  Hint: Not added by `add_txlib.cmake`.")
 	endif()
 	
@@ -73,7 +73,7 @@ function(tx_txlib_module)
 	if(ARG_LIB_TYPE STREQUAL "STATIC")
 		# static library
 		if(NOT ARG_SOURCES)
-			tx_error_log("${TXLib_MODULE_NAME}" "Missing SOURCES entry."
+			tx_log_error("${TXLib_MODULE_NAME}" "Missing SOURCES entry."
 			                                    "  When LIB_TYPE is STATIC, at least one SOURCES entry have to be provided.")
 		endif()
 		add_library("${TXLib_MODULE_NAME}" STATIC)
@@ -85,7 +85,7 @@ function(tx_txlib_module)
 		list(TRANSFORM ARG_SOURCES PREPEND "${TXLib_MODULE_DIR}/src/")
 		foreach(FILE IN LISTS ARG_SOURCES) # SOURCES - moved up to here because interface does not need sources
 			if(NOT EXISTS ${FILE})
-				tx_error_log("${TXLib_MODULE_NAME}" "Cannot find source file (SOURCES):" "  ${FILE}")
+				tx_log_error("${TXLib_MODULE_NAME}" "Cannot find source file (SOURCES):" "  ${FILE}")
 			endif()
 		endforeach()
 		target_sources("${TXLib_MODULE_NAME}" ${SCOPE_PRIVATE} "${ARG_SOURCES}")
@@ -97,7 +97,7 @@ function(tx_txlib_module)
 		set(SCOPE_PUBLIC "INTERFACE")
 		set(SCOPE_PRIVATE "INTERFACE")
 	else()
-		tx_error_log("${TXLib_MODULE_NAME}" "Unsupported LIB_TYPE:" "  ${ARG_LIB_TYPE}.")
+		tx_log_error("${TXLib_MODULE_NAME}" "Unsupported LIB_TYPE:" "  ${ARG_LIB_TYPE}.")
 	endif()
 
 	# add source files
@@ -105,7 +105,7 @@ function(tx_txlib_module)
 	list(TRANSFORM ARG_IMPL_HEADERS   PREPEND "${TXLib_MODULE_DIR}/include/tx/impl/")
 	foreach(FILE IN LISTS ARG_PUBLIC_HEADERS) # PUBLIC_HEADERS
 		if(NOT EXISTS ${FILE})
-			tx_error_log("${TXLib_MODULE_NAME}" "Cannot find source file (PUBLIC_HEADERS):" "  ${FILE}")
+			tx_log_error("${TXLib_MODULE_NAME}" "Cannot find source file (PUBLIC_HEADERS):" "  ${FILE}")
 		endif()
 	endforeach()
 	foreach(FILE IN LISTS ARG_IMPL_HEADERS) # IMPL_HEADERS
@@ -114,9 +114,9 @@ function(tx_txlib_module)
 		endif()
 	endforeach()
 	target_sources("${TXLib_MODULE_NAME}" ${SCOPE_PUBLIC}
-		FILE_SET HEADERS
-		BASE_DIRS "${TXLib_MODULE_DIR}/include"
-		FILES ${ARG_IMPL_HEADERS}
+	    FILE_SET HEADERS
+	    BASE_DIRS "${TXLib_MODULE_DIR}/include"
+	    FILES ${ARG_PUBLIC_HEADERS} ${ARG_IMPL_HEADERS}
 	)
 
 	# resolve dependencies

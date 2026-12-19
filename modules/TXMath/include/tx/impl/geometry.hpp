@@ -86,6 +86,7 @@ template <class T>
 class Vec<3, T> {
 public:
 	constexpr Vec(T x_, T y_, T z_) : x(x_), y(y_), z(z_) {}
+	constexpr Vec(Vec<2, T> xy, T z_) : x(xy.x), y(xy.y), z(z_) {}
 	constexpr explicit Vec(T s) : x(s), y(s), z(s) {}
 	constexpr Vec() = default;
 
@@ -106,6 +107,36 @@ public:
 	auto operator<=>(const Vec&) const = default;
 
 	T x{}, y{}, z{};
+};
+// vec4 specialization
+template <class T>
+class Vec<4, T> {
+public:
+	constexpr Vec(T x_, T y_, T z_, T w_) : x(x_), y(y_), z(z_), w(w_) {}
+	constexpr Vec(Vec<3, T> xyz, T w_) : x(xyz.x), y(xyz.y), z(xyz.z), w(w_) {}
+	constexpr Vec(Vec<2, T> xy, Vec<2, T> zw) : x(xy.x), y(xy.y), z(zw.x), w(zw.y) {}
+	constexpr explicit Vec(T s) : x(s), y(s), z(s), w(s) {}
+	constexpr Vec() = default;
+
+	template <std::convertible_to<T> U>
+	constexpr explicit Vec(const Vec<4, U>& other)
+	    : x(impl::details::primitives_conversion<U, T>::execute(other.x)),
+	      y(impl::details::primitives_conversion<U, T>::execute(other.y)),
+	      z(impl::details::primitives_conversion<U, T>::execute(other.z)),
+	      w(impl::details::primitives_conversion<U, T>::execute(other.w)) {}
+
+	template <class Self>
+	[[nodiscard]] constexpr auto&
+	operator[](this Self&& self, size_t index) {
+		// DevNote: add assert
+		if (index == 0) return self.x;
+		if (index == 1) return self.y;
+		if (index == 2) return self.z;
+		return self.w;
+	}
+	auto operator<=>(const Vec&) const = default;
+
+	T x{}, y{}, z{}, w{};
 };
 
 // ================ Generic Operators ================
@@ -336,6 +367,95 @@ template <class T>
 constexpr Vec<3, T> operator-(const Vec<3, T>& v) {
 	return { -v.x, -v.y, -v.z };
 }
+
+template <class T>
+constexpr Vec<4, T>& operator+=(Vec<4, T>& a, const Vec<4, T>& b) {
+	a.x += b.x;
+	a.y += b.y;
+	a.z += b.z;
+	a.w += b.w;
+	return a;
+}
+template <class T>
+constexpr Vec<4, T>& operator-=(Vec<4, T>& a, const Vec<4, T>& b) {
+	a.x -= b.x;
+	a.y -= b.y;
+	a.z -= b.z;
+	a.w -= b.w;
+	return a;
+}
+template <class T>
+constexpr Vec<4, T>& operator*=(Vec<4, T>& a, const Vec<4, T>& b) {
+	a.x *= b.x;
+	a.y *= b.y;
+	a.z *= b.z;
+	a.w *= b.w;
+	return a;
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<4, T>& operator*=(Vec<4, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	a.x *= scalar;
+	a.y *= scalar;
+	a.z *= scalar;
+	a.w *= scalar;
+	return a;
+}
+template <class T>
+constexpr Vec<4, T>& operator/=(Vec<4, T>& a, const Vec<4, T>& b) {
+	a.x /= b.x;
+	a.y /= b.y;
+	a.z /= b.z;
+	a.w /= b.w;
+	return a;
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<4, T>& operator/=(Vec<4, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	a.x /= scalar;
+	a.y /= scalar;
+	a.z /= scalar;
+	a.w /= scalar;
+	return a;
+}
+
+template <class T>
+constexpr Vec<4, T> operator+(const Vec<4, T>& a, const Vec<4, T>& b) {
+	return { a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w };
+}
+template <class T>
+constexpr Vec<4, T> operator-(const Vec<4, T>& a, const Vec<4, T>& b) {
+	return { a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w };
+}
+template <class T>
+constexpr Vec<4, T> operator*(const Vec<4, T>& a, const Vec<4, T>& b) {
+	return { a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<4, T> operator*(const Vec<4, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	return { a.x * scalar, a.y * scalar, a.z * scalar, a.w * scalar };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<4, T> operator*(U s, const Vec<4, T>& a) {
+	const T scalar = static_cast<T>(s);
+	return { scalar * a.x, scalar * a.y, scalar * a.z, scalar * a.w };
+}
+template <class T>
+constexpr Vec<4, T> operator/(const Vec<4, T>& a, const Vec<4, T>& b) {
+	return { a.x / b.x, a.y / b.y, a.z / b.z, a.w / b.w };
+}
+template <class T, std::convertible_to<T> U>
+constexpr Vec<4, T> operator/(const Vec<4, T>& a, U s) {
+	const T scalar = static_cast<T>(s);
+	return { a.x / scalar, a.y / scalar, a.z / scalar, a.w / scalar };
+}
+template <class T>
+constexpr Vec<4, T> operator-(const Vec<4, T>& v) {
+	return { -v.x, -v.y, -v.z, -v.w };
+}
+
+// ################ Utility ################
 
 
 inline namespace primitives {

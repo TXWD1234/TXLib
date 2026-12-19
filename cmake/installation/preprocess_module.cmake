@@ -15,6 +15,7 @@ function(tx_preprocess_module MODULES OUT_DEPS ARG_BOOL_INCOMING_DEPENDENCIES)
 
 		# register user request
 		set(TXLib_${MODULE}_INCLUDED TRUE PARENT_SCOPE) # for lookup in the future
+		set(TXLib_${MODULE}_INCLUDED TRUE)
 	endforeach()
 
 	# resolve dependencies
@@ -27,6 +28,7 @@ function(tx_preprocess_module MODULES OUT_DEPS ARG_BOOL_INCOMING_DEPENDENCIES)
 				       "  Adding [${DEP}] to module list.")
 				list(APPEND LOCAL_NEW_DEPS "${DEP}")
 				set(TXLib_${DEP}_INCLUDED TRUE PARENT_SCOPE)
+				set(TXLib_${DEP}_INCLUDED TRUE)
 				set(LOCAL_BOOL_INCOMING_DEPENDENCIES TRUE)
 			endif()
 		endforeach()
