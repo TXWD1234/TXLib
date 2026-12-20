@@ -38,7 +38,7 @@ class Vec {
 	static_assert(D >= 1, "tx::Vec: D must be >= 1");
 
 public:
-	template <std::same_as<T>... Ts>
+	template <std::convertible_to<T>... Ts>
 	    requires(sizeof...(Ts) == D && D > 1)
 	constexpr Vec(Ts... scalars) : data{ static_cast<T>(scalars)... } {}
 	constexpr explicit Vec(T s) { data.fill(s); };
@@ -503,6 +503,16 @@ public:
 		return mat;
 	}
 
+	template <std::same_as<Vec<C, T>>... Ts>
+	    requires(sizeof...(Ts) == R)
+	static constexpr Mat fromRows(Ts... rows) {
+		return [&]<size_t... Is>(std::index_sequence<Is...>) {
+			Mat mat;
+			(mat.setRow(Is, rows), ...);
+			return mat;
+		}(std::make_index_sequence<R>());
+	}
+
 public:
 	// ================ Public Interface ================
 
@@ -520,13 +530,11 @@ public:
 
 	[[nodiscard]] constexpr Vec<C, T> row(u32 r) const {
 		Vec<C, T> result;
-		for (u32 c = 0; c < C; c++)
-			result[c] = data[c][r];
+		for (u32 c = 0; c < C; c++) result[c] = data[c][r];
 		return result;
 	}
 	constexpr void setRow(u32 r, const Vec<C, T>& v) {
-		for (u32 c = 0; c < C; c++)
-			data[c][r] = v[c];
+		for (u32 c = 0; c < C; c++) data[c][r] = v[c];
 	}
 
 	bool operator==(const Mat&) const = default;
@@ -539,8 +547,7 @@ private:
 
 template <size_t R, size_t C, class T>
 constexpr Mat<R, C, T>& operator+=(Mat<R, C, T>& a, const Mat<R, C, T>& b) {
-	for (u32 c = 0; c < C; c++)
-		a[c] += b[c];
+	for (u32 c = 0; c < C; c++) a[c] += b[c];
 	return a;
 }
 template <size_t R, size_t C, class T>
@@ -551,18 +558,16 @@ constexpr Mat<R, C, T> operator+(Mat<R, C, T> a, const Mat<R, C, T>& b) {
 template <size_t R, size_t C, class T>
 constexpr Vec<R, T> operator*(const Mat<R, C, T>& m, const Vec<C, T>& v) {
 	Vec<R, T> result{};
-	for (u32 c = 0; c < C; c++)
-		result += m[c] * v[c];
+	for (u32 c = 0; c < C; c++) result += m[c] * v[c];
 	return result;
 }
 template <size_t R, size_t C, size_t K, class T>
 constexpr Mat<R, C, T> operator*(const Mat<R, K, T>& a, const Mat<K, C, T>& b) {
 	Mat<R, C, T> result{};
-	for (u32 i = 0; i < C; i++)
-		result[i] = a * b[i];
+	for (u32 i = 0; i < C; i++) result[i] = a * b[i];
 	return result;
 }
-template <size_t C, size_t R, class T>
+template <size_t R, size_t C, class T>
 constexpr Mat<R, C, T>& operator*=(Mat<R, C, T>& a, const Mat<C, C, T>& b) {
 	a = a * b;
 	return a;
