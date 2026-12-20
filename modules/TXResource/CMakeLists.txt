@@ -1,7 +1,13 @@
 # Copyright (c) 2025 TXLib. Licensed under the MIT License.
 # Module: TXResource
 
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependency/stb_image")
+include("${TXLib_SOURCE_DIR}/cmake/add_lib.cmake")
+tx_add_lib(
+	LIB_NAME stb_image
+	LOCAL_DIR /home/TX_Jerry/Programming/dev/libs/stb_image
+	VERSION master
+	REPOSITORY https://github.com/nothings/stb
+)
 
 tx_txlib_module(
 	LIB_TYPE STATIC
