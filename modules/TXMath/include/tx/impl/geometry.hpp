@@ -3,6 +3,7 @@
 
 #pragma once
 #include "tx/basic_types.hpp"
+#include "tx/type_traits.hpp"
 #include <array>
 #include <cmath>
 #include <concepts>
@@ -11,6 +12,13 @@
 #include <utility>
 
 namespace tx {
+
+/**
+ * Utility Convention
+ * All mathematical utility should exist outside of the class implementation as
+ * free functions. The public interface of the class implementation should only
+ * provide access to data.
+ */
 
 // ################ Vector Implementation ################
 
@@ -45,7 +53,7 @@ public:
 
 public:
 	template <class Self>
-	[[nodiscard]] constexpr auto&
+	[[nodiscard]] constexpr tx::const_propagate<Self, T>&
 	operator[](this Self&& self, size_t index) {
 		// DevNote: add assert
 		return self.data[index];
@@ -455,8 +463,112 @@ constexpr Vec<4, T> operator-(const Vec<4, T>& v) {
 	return { -v.x, -v.y, -v.z, -v.w };
 }
 
-// ################ Utility ################
+// ################ Matrix Implementation ################
 
+// column major
+template <size_t R, size_t C, class T = f32>
+class Mat {
+	static_assert(C >= 1 && R >= 1, "tx::Mat: R and C must both be >= 1.");
+
+private:
+	using vec = Vec<R, T>;
+
+public:
+	// ================ Construction ================
+
+	template <std::same_as<vec>... Ts>
+	    requires(sizeof...(Ts) == C)
+	constexpr Mat(Ts... columns) : data{ columns... } {}
+	constexpr Mat() = default;
+
+	// ================ Methods ================
+
+	/**
+	 * Fill the diagonal elements with @param scalar and everything else 0
+	 */
+	static constexpr Mat diagonal(T scalar) {
+		Mat mat;
+		for (u32 i = 0; i < std::min(R, C); i++)
+			mat.data[i][i] = scalar;
+		return mat;
+	}
+	/**
+	 * Fill the diagonal elements with it's respective component in @param diag
+	 * and everything else 0
+	 */
+	static constexpr Mat diagonal(Vec<std::min(R, C), T> diag) {
+		Mat mat;
+		for (u32 i = 0; i < std::min(R, C); i++)
+			mat.data[i][i] = diag[i];
+		return mat;
+	}
+
+public:
+	// ================ Public Interface ================
+
+	template <class Self>
+	[[nodiscard]] constexpr tx::const_propagate<Self, vec>&
+	column(this Self&& self, u32 index) {
+		// DevNote: Add assert
+		return self.data[index];
+	}
+	template <class Self>
+	[[nodiscard]] constexpr tx::const_propagate<Self, vec>&
+	operator[](this Self&& self, u32 index) {
+		return self.column(index);
+	}
+
+	[[nodiscard]] constexpr Vec<C, T> row(u32 r) const {
+		Vec<C, T> result;
+		for (u32 c = 0; c < C; c++)
+			result[c] = data[c][r];
+		return result;
+	}
+	constexpr void setRow(u32 r, const Vec<C, T>& v) {
+		for (u32 c = 0; c < C; c++)
+			data[c][r] = v[c];
+	}
+
+	bool operator==(const Mat&) const = default;
+
+private:
+	std::array<vec, C> data{};
+};
+
+// ================ Operators ================
+
+template <size_t R, size_t C, class T>
+constexpr Mat<R, C, T>& operator+=(Mat<R, C, T>& a, const Mat<R, C, T>& b) {
+	for (u32 c = 0; c < C; c++)
+		a[c] += b[c];
+	return a;
+}
+template <size_t R, size_t C, class T>
+constexpr Mat<R, C, T> operator+(Mat<R, C, T> a, const Mat<R, C, T>& b) {
+	return a += b;
+}
+
+template <size_t R, size_t C, class T>
+constexpr Vec<R, T> operator*(const Mat<R, C, T>& m, const Vec<C, T>& v) {
+	Vec<R, T> result{};
+	for (u32 c = 0; c < C; c++)
+		result += m[c] * v[c];
+	return result;
+}
+template <size_t R, size_t C, size_t K, class T>
+constexpr Mat<R, C, T> operator*(const Mat<R, K, T>& a, const Mat<K, C, T>& b) {
+	Mat<R, C, T> result{};
+	for (u32 i = 0; i < C; i++)
+		result[i] = a * b[i];
+	return result;
+}
+template <size_t C, size_t R, class T>
+constexpr Mat<R, C, T>& operator*=(Mat<R, C, T>& a, const Mat<C, C, T>& b) {
+	a = a * b;
+	return a;
+}
+
+// ################ Utility ################
 
 inline namespace primitives {
 using vec2 = Vec<2, f32>;
@@ -466,6 +578,14 @@ using uvec2 = Vec<2, u32>;
 using vec3 = Vec<3, f32>;
 using ivec3 = Vec<3, i32>;
 using uvec3 = Vec<3, u32>;
+
+using vec4 = Vec<4, f32>;
+using ivec4 = Vec<4, i32>;
+using uvec4 = Vec<4, u32>;
+
+using mat2 = Mat<2, 2, f32>;
+using mat3 = Mat<3, 3, f32>;
+using mat4 = Mat<4, 4, f32>;
 } // namespace primitives
 using Coord = ivec2;
 
