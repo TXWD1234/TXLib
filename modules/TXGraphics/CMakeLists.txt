@@ -2,7 +2,13 @@
 # Module: TXGraphics
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependency/glad")
-find_package(glfw3 CONFIG REQUIRED)
+include("${TXLib_SOURCE_DIR}/cmake/add_lib.cmake")
+tx_add_lib(
+	NAME glfw
+	VERSION master
+	REPOSITORY https://github.com/glfw/glfw
+	PACKAGE glfw3
+)
 find_package(OpenGL REQUIRED)
 
 tx_txlib_module(
@@ -32,42 +38,6 @@ tx_txlib_module(
 
 		"framework/framework.cpp"
 )
-
-# tx_txlib_module(
-# 	LIB_TYPE STATIC
-# 	PUBLIC_HEADERS
-# 		graphics.h
-# 	IMPL_HEADERS
-# 		"gl_core/basic_gl_utils.hpp"
-# 		"gl_core/buffer.hpp"
-# 		"gl_core/draw_call_manager.hpp"
-# 		"gl_core/fence_manager.hpp"
-# 		"gl_core/fence.hpp"
-# 		"gl_core/shader_manager.hpp"
-# 		"gl_core/shader.hpp"
-# 		"gl_core/texture.hpp"
-# 		"gl_core/utility.hpp"
-# 		"gl_core/vertex_attribute_manager.hpp"
-#		"gl_core/uniform.hpp"
-
-# 		"render_engine/log.hpp"
-# 		"render_engine/render_engine.hpp"
-# 		"render_engine/renderer_framework.hpp"
-# 		"render_engine/renderer.hpp"
-# 		"render_engine/texture_manager.hpp"
-
-# 		"utility/rgb.hpp"
-
-# 		"framework/framework.hpp"
-# 	SOURCES
-# 		"gl_core/shader.cpp"
-# 		"gl_core/texture.cpp"
-
-# 		"render_engine/renderer_framework.cpp"
-# 		"render_engine/renderer.cpp"
-
-# 		"framework/framework.cpp"	
-# )
 
 target_link_libraries(${TXLib_INSTALLATION_MODULE_NAME} PUBLIC 
 	glfw

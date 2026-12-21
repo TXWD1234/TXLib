@@ -3,8 +3,7 @@
 
 include("${TXLib_SOURCE_DIR}/cmake/add_lib.cmake")
 tx_add_lib(
-	LIB_NAME stb_image
-	LOCAL_DIR /home/TX_Jerry/Programming/dev/libs/stb_image
+	NAME stb_image
 	VERSION master
 	REPOSITORY https://github.com/nothings/stb
 )
@@ -18,6 +17,7 @@ tx_txlib_module(
 		io_file.hpp
 	SOURCES
 		io_file.cpp
+		image.cpp
 )
 
 target_link_libraries(${TXLib_INSTALLATION_MODULE_NAME} PUBLIC

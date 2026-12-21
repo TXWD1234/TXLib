@@ -2,10 +2,10 @@
 // Module: TXResource
 
 #pragma once
-#include "stb_image.hpp"
 #include "tx/math.h"
 #include <span>
 #include "tx/impl/io_file.hpp"
+#include <stb_image.h>
 
 namespace tx {
 
