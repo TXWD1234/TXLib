@@ -6,6 +6,7 @@
 
 #pragma once
 #include "tx/impl/framework/framework.hpp"
+#include "tx/impl/framework/window.hpp"
 
 namespace tx::gm::impl {
 struct FrameworkAccessor {

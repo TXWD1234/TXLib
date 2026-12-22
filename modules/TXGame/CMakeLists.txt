@@ -18,12 +18,10 @@ tx_txlib_module(
 		"framework/parameters.hpp"
 		"framework/accessor.hpp"
 		"framework/window.hpp"
-
-		"input/input_context.hpp"
+		"framework/input.hpp"
 	SOURCES
 		"framework/framework.cpp"
-
-		"input/input_context.cpp"
+		"framework/input.cpp"
 )
 
 target_link_libraries(${TXLib_INSTALLATION_MODULE_NAME} PUBLIC

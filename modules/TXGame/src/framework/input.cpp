@@ -1,0 +1,42 @@
+// Copyright (c) 2025 TXGame. Licensed under the MIT License.
+// Module: TXGame
+
+#include "tx/impl/framework/input.hpp"
+#include "tx/impl/framework/window.hpp"
+#include <GLFW/glfw3.h>
+
+namespace tx::gm {
+// clang-format off
+static_assert(static_cast<int>(InputKey   ::A      ) == GLFW_KEY_A     );
+static_assert(static_cast<int>(InputKey   ::Escape ) == GLFW_KEY_ESCAPE);
+static_assert(static_cast<int>(InputKey   ::Menu   ) == GLFW_KEY_MENU  );
+static_assert(static_cast<int>(InputAction::Release) == GLFW_RELEASE   );
+static_assert(static_cast<int>(InputAction::Press  ) == GLFW_PRESS     );
+static_assert(static_cast<int>(InputMod   ::Shift  ) == GLFW_MOD_SHIFT );
+// clang-format on
+
+namespace impl {
+bool InputInterface::keyDown(impl::Window* window, InputKey key) {
+	return glfwGetKey(window->handle, static_cast<int>(key));
+}
+bool InputInterface::mouseDown(impl::Window* window, InputMouse mouse) {
+	return glfwGetMouseButton(window->handle, static_cast<int>(mouse));
+}
+
+dvec2 InputInterface::mousePos(impl::Window* window) {
+	dvec2 ret;
+	glfwGetCursorPos(window->handle, &ret.x, &ret.y);
+	return ret;
+}
+void InputInterface::mouseLock(impl::Window* window) {
+	glfwSetInputMode(window->handle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+}
+void InputInterface::mouseHide(impl::Window* window) {
+	glfwSetInputMode(window->handle, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+}
+void InputInterface::mouseNormal(impl::Window* window) {
+	glfwSetInputMode(window->handle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+}
+} // namespace impl
+
+} // namespace tx::gm

@@ -3,9 +3,8 @@
 
 #pragma once
 #include "tx/basic_types.hpp"
-#include "tx/impl/framework/framework.hpp"
-#include "tx/impl/framework/accessor.hpp"
 #include "tx/impl/framework/window.hpp"
+#include <utility>
 
 namespace tx::gm {
 // ================ Enums ================
@@ -161,21 +160,67 @@ enum class InputMod : u32 {
 };
 // clang-format on
 
-class InputContext {
-public:
-	InputContext(Framework& framework)
-	    : m_window(impl::FrameworkAccessor::window(framework)) {}
+namespace impl {
+// direct glfw call wrapper
+struct InputInterface {
+	static bool keyDown(impl::Window*, InputKey key);
+	static bool mouseDown(impl::Window*, InputMouse mouse);
+
+	static dvec2 mousePos(impl::Window*);
+	static void mouseLock(impl::Window*);
+	static void mouseHide(impl::Window*);
+	static void mouseNormal(impl::Window*);
+};
+// input state manager
+// a persistent member of Framework
+struct InputContext {
+	InputContext(Window* window_) : window(window_) {}
+
+	// input state
+	bool first = true;
+	dvec2 mouseLastPos;
+	dvec2 mousePos;
+
+	void update() {
+		window->pollEvents();
+		mouseLastPos = std::exchange(
+		    mousePos, InputInterface::mousePos(window));
+		if (first) {
+			first = false;
+			mouseLastPos = mousePos;
+		}
+	}
+
+	Window* window = nullptr;
+};
+} // namespace impl
+
+class Input;
+namespace impl {
+Input makeInput(impl::InputContext&);
+}
+
+// lightweight user handle interface
+class Input {
+	friend Input impl::makeInput(impl::InputContext&);
 
 public:
-	// ================ Public Interface ================
+	bool keyDown(InputKey key) const { return impl::InputInterface::keyDown(m_context->window, key); }
+	bool mouseDown(InputMouse mouse) const { return impl::InputInterface::mouseDown(m_context->window, mouse); }
+	void mouseLock() { impl::InputInterface::mouseLock(m_context->window); }
+	void mouseHide() { impl::InputInterface::mouseHide(m_context->window); }
+	void mouseNormal() { impl::InputInterface::mouseNormal(m_context->window); }
 
-	bool keyDown(InputKey key);
-	bool mouseDown(InputMouse mouse);
-
-	dvec2 mousePos();
+	dvec2 mousePos() const { return m_context->mousePos; }
+	dvec2 mouseDelta() const { return m_context->mousePos - m_context->mouseLastPos; }
 
 private:
-	impl::Window* m_window = nullptr;
+	impl::InputContext* m_context = nullptr;
+	Input(impl::InputContext& context) : m_context(&context) {}
 };
+
+namespace impl {
+inline Input makeInput(impl::InputContext& context) { return Input(context); }
+} // namespace impl
 
 } // namespace tx::gm

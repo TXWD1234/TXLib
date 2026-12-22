@@ -87,6 +87,16 @@ public:
 public:
 	// ================ Public Interface ================
 
-	void makeContextCurrent() const { glfwMakeContextCurrent(handle); }
+	void makeContextCurrent() { glfwMakeContextCurrent(handle); }
+	void swapBuffers() { glfwSwapBuffers(handle); }
+	void pollEvents() { glfwPollEvents(); }
+
+public:
+	// window state
+
+	struct InputState {
+		bool first = true;
+		dvec2 mouseLastPos;
+	} InputState;
 };
 } // namespace tx::gm::impl

@@ -3,6 +3,7 @@
 
 #pragma once
 #include "tx/impl/framework/parameters.hpp"
+#include "tx/impl/framework/input.hpp"
 #include <memory>
 #include <chrono>
 #include <functional>
@@ -45,6 +46,10 @@ public:
 		return m_state.accumulator / tickFindInterval_impl();
 	}
 
+	// ---------------- Input ----------------
+
+	Input input() { return impl::makeInput(m_inputContext); }
+
 	// ---------------- Window ----------------
 
 	uvec2 getWindowSize() const;
@@ -55,11 +60,13 @@ private:
 	// context
 
 	struct GLFW {
+		inline static u32 count = 0;
 		GLFW();
 		~GLFW();
 	} glfw;
 	std::unique_ptr<impl::Window> m_window;
 	struct GLAD {
+		inline static bool inited = false;
 		GLAD();
 	} glad;
 	MainLoopParameters m_param;
@@ -70,6 +77,8 @@ private:
 		std::chrono::steady_clock::time_point last;
 		f64 accumulator = 0.0;
 	} m_state;
+
+	impl::InputContext m_inputContext;
 
 private:
 	// ================ Main Loop Helpers ================
