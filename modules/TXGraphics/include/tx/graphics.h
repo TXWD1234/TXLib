@@ -4,7 +4,6 @@
 #pragma once
 // IWYU pragma: begin_exports
 #include "tx/impl/gl_core/gl_core.hpp"
-#include "tx/impl/framework/framework.hpp"
 #include "tx/impl/utility/rgb.hpp"
 // IWYU pragma: end_exports
 

@@ -26,15 +26,18 @@ struct WindowParameters {
 };
 struct MainLoopParameters {
 	f64 Tickrate = 60.0;
-	f64 AccumulatorCeiling = 5.0;
+	f64 TickAccumulatorCeiling = 5.0;
 
 	bool FixTickRate = true;
 };
+struct RenderParameters {
+	bool EnableTransparent = true;
+	bool EnableDepthTest = true; // true for 3D, false for 2D
+	bool EnableVSync = true;
+};
 struct FrameworkParameters {
-	// window
 	WindowParameters Window;
-
-	// main loop
 	MainLoopParameters MainLoop;
+	RenderParameters Render;
 };
 } // namespace tx::gm

@@ -22,7 +22,8 @@ class Framework {
 	friend impl::FrameworkAccessor;
 
 public:
-	Framework(const FrameworkParameters& param);
+	Framework(const FrameworkParameters& param =
+	              FrameworkParameters{});
 	~Framework();
 
 public:
@@ -36,9 +37,17 @@ public:
 public:
 	// ================ Public Interface ================
 
+	// ---------------- Main Loop ----------------
+
 	// time since last update
 	f64 getDeltaTime() const noexcept { return m_state.accumulator; }
-	f64 getAlphaTime() const noexcept { return m_state.accumulator / tickFindInterval_impl(); }
+	f64 getAlphaTime() const noexcept {
+		return m_state.accumulator / tickFindInterval_impl();
+	}
+
+	// ---------------- Window ----------------
+
+	uvec2 getWindowSize() const;
 
 private:
 	// ================ Members ================
@@ -63,11 +72,15 @@ private:
 	} m_state;
 
 private:
-	// ================ Helpers ================
+	// ================ Main Loop Helpers ================
 
-	f64 tickFindInterval_impl() const { return 1.0 / m_param.Tickrate; }
-	f64 tickFindAccCeil_impl() const { return tickFindInterval_impl() *
-	                                          m_param.AccumulatorCeiling; }
+	f64 tickFindInterval_impl() const {
+		return 1.0 / m_param.Tickrate;
+	}
+	f64 tickFindAccCeil_impl() const {
+		return tickFindInterval_impl() *
+		       m_param.TickAccumulatorCeiling;
+	}
 
 	void advanceTimeAcc_impl() {
 		std::chrono::steady_clock::time_point now =
@@ -76,5 +89,10 @@ private:
 		    std::chrono::duration<f64>(now - m_state.last).count();
 		m_state.last = now;
 	}
+
+private:
+	// ================ GL Context Settings ================
+
+	void applyGLSettings_impl(const RenderParameters& param);
 };
 } // namespace tx::gm

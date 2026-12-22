@@ -14,27 +14,26 @@
 
 namespace tx::gm {
 Framework::GLFW::GLFW() {
-	std::cout << "Initializing GLFW...\n";
-	if (!glfwInit()) {
-		std::cerr << "[FatalError]: Failed to init GLFW.\n";
-		throw std::runtime_error(
-		    "tx::gm::Framework::GLFW: Failed to init GLFW.");
-	}
+	if (!glfwInit()) throw std::runtime_error(
+		"tx::gm::Framework::GLFW: Failed to init GLFW.");
 }
 Framework::GLFW::~GLFW() { glfwTerminate(); }
 Framework::GLAD::GLAD() {
-	std::cout << "Initializing GLAD...\n";
-	if (!gl::init((void*)glfwGetProcAddress)) {
-		std::cerr << "[FatalError]: Failed to init GLAD.\n";
-		throw std::runtime_error(
-		    "tx::gm::Framework::GLAD: Failed to init GLAD.");
-	}
+	if (!gl::init((void*)glfwGetProcAddress)) throw std::runtime_error(
+		"tx::gm::Framework::GLAD: Failed to init GLAD.");
 }
 
 Framework::Framework(const FrameworkParameters& param)
     : m_window(std::make_unique<impl::Window>(param.Window)),
-      m_param(param.MainLoop) {}
+      m_param(param.MainLoop) { applyGLSettings_impl(param.Render); }
 Framework::~Framework() = default;
+
+uvec2 Framework::getWindowSize() const {
+	int x, y;
+	glfwGetWindowSize(m_window->handle, &x, &y);
+	return uvec2{ static_cast<u32>(x),
+	              static_cast<u32>(y) };
+}
 
 void Framework::run(std::function<void(Framework&)> update,
                     std::function<void(Framework&)> render) {
@@ -65,5 +64,17 @@ void Framework::run(std::function<void()> update,
                     std::function<void()> render) {
 	run([update_ = std::move(update)](Framework&) { update_(); },
 	    [render_ = std::move(render)](Framework&) { render_(); });
+}
+
+void Framework::applyGLSettings_impl(const RenderParameters& param) {
+	if (param.EnableTransparent) {
+		gl::enable(gl::enums::BLEND);
+		gl::blendFunc(gl::enums::SRC_ALPHA,
+		              gl::enums::ONE_MINUS_SRC_ALPHA);
+	}
+	if (!param.EnableDepthTest) {
+		gl::disable(gl::enums::DEPTH_TEST);
+	}
+	glfwSwapInterval(param.EnableVSync); // vsync
 }
 } // namespace tx::gm

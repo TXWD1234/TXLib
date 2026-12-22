@@ -107,8 +107,6 @@ function(tx_add_lib)
 			message(VERBOSE "add_lib.cmake [${NAME}]: Missing CMakeLists.txt. Creating wrapper interface library target.")
 		    add_library(${NAME} INTERFACE)
 		    target_include_directories(${NAME} SYSTEM INTERFACE "${SRC_DIR}")
-
-			message("${SRC_DIR}")
 		endif()
 
 		message(STATUS "add_lib.cmake [${NAME}]: Sources are ready.")
