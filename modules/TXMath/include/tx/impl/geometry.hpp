@@ -577,14 +577,17 @@ constexpr Mat<R, C, T>& operator*=(Mat<R, C, T>& a, const Mat<C, C, T>& b) {
 
 inline namespace primitives {
 using vec2 = Vec<2, f32>;
+using dvec2 = Vec<2, f64>;
 using ivec2 = Vec<2, i32>;
 using uvec2 = Vec<2, u32>;
 
 using vec3 = Vec<3, f32>;
+using dvec3 = Vec<3, f64>;
 using ivec3 = Vec<3, i32>;
 using uvec3 = Vec<3, u32>;
 
 using vec4 = Vec<4, f32>;
+using dvec4 = Vec<4, f64>;
 using ivec4 = Vec<4, i32>;
 using uvec4 = Vec<4, u32>;
 
