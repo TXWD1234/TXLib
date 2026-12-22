@@ -19,11 +19,11 @@ struct DefaultLogFunc {
 template <std::invocable<std::string_view> LogFunc = impl::details::DefaultLogFunc>
 struct ShaderLogCallback {
 	ShaderLogCallback(std::string_view name, LogFunc logFunc)
-	    : m_name(name), m_logFund(std::move(logFunc)) {}
+	    : m_name(name), logFunc(std::move(logFunc)) {}
 	std::string_view m_name;
-	[[no_unique_address]] LogFunc m_logFund;
+	[[no_unique_address]] LogFunc logFunc;
 	void operator()(bool success, std::string_view log) {
-		LogFunc{}(std::format(
+		logFunc(std::format(
 		    "Compiling {}...\n{}{}\n", m_name, log,
 		    success ? "Done." : std::format("Failed to compile {}.", m_name)));
 	}
@@ -31,11 +31,11 @@ struct ShaderLogCallback {
 template <std::invocable<std::string_view> LogFunc = impl::details::DefaultLogFunc>
 struct ProgramLogCallback {
 	ProgramLogCallback(std::string_view name, LogFunc logFunc)
-	    : m_name(name), m_logFund(std::move(logFunc)) {}
+	    : m_name(name), logFunc(std::move(logFunc)) {}
 	std::string_view m_name;
-	[[no_unique_address]] LogFunc m_logFund;
+	[[no_unique_address]] LogFunc logFunc;
 	void operator()(bool success, std::string_view log) {
-		LogFunc{}(std::format(
+		logFunc(std::format(
 		    "Linking {}...\n{}{}\n", m_name, log,
 		    success ? "Done." : std::format("Failed to link {}.", m_name)));
 	}
@@ -54,7 +54,7 @@ inline std::optional<ShaderProgram> buildShader(
 	if (!frag.valid()) return std::nullopt;
 	ShaderProgram program(
 	    vert, frag,
-	    ShaderLogCallback<LogFunc>{
+	    ProgramLogCallback<LogFunc>{
 	        std::format("{} and {}", vertName, fragName), logFunc });
 	if (!program.valid()) return std::nullopt;
 	return program;
