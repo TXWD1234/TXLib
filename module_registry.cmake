@@ -46,5 +46,13 @@ tx_module_registry_register(
 	TXData
 	TXUtility
 )
+tx_module_registry_register(
+	TXGame "TXGame"
+	TXMath
+	TXData
+	TXUtility
+	TXGraphics
+	TXJson
+)
 
 list(POP_FRONT TXLib_MODULES)

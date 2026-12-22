@@ -18,8 +18,8 @@ They will be in PUBLIC scope.
 
 IMPL_HEADERS
 The implementation headers of the module, which will be included by PUBLIC_HEADERS, potentially used by SOURCES.
-List the files in `${Module}/include/impl/`. These files will be relative to `${Module}/include/impl/`
-(The path `${Module}/include/impl/` will be added before the path provided)
+List the files in `${Module}/include/tx/impl/`. These files will be relative to `${Module}/include/tx/impl/`
+(The path `${Module}/include/tx/impl/` will be added before the path provided)
 The file listed here should only contain `.h` and `.hpp` files.
 They will be in PUBLIC scope, since they need to be visible for user to use PUBLIC_HEADERS that includes them.
 But they should not be used by the user.
@@ -88,7 +88,7 @@ function(tx_txlib_module)
 				tx_log_error("${TXLib_MODULE_NAME}" "Cannot find source file (SOURCES):" "  ${FILE}")
 			endif()
 		endforeach()
-		target_sources("${TXLib_MODULE_NAME}" ${SCOPE_PRIVATE} "${ARG_SOURCES}")
+		target_sources("${TXLib_MODULE_NAME}" ${SCOPE_PRIVATE} ${ARG_SOURCES})
 	elseif(ARG_LIB_TYPE STREQUAL "INTERFACE")
 		# interface library
 		add_library("${TXLib_MODULE_NAME}" INTERFACE)
