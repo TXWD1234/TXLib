@@ -4,63 +4,41 @@
 #pragma once
 #include "tx/math.h"
 #include <span>
-#include "tx/impl/io_file.hpp"
-#include <stb_image.h>
+#include <filesystem>
 
 namespace tx {
 
 class Image {
+private:
+	static constexpr u8 RequiredChannelCount = 4;
+
 public:
-	Image() = default;
-	Image(const fs::path& filePath)
-	    : m_loaded(true) {
-		m_data = stbi_load(filePath.string().c_str(), &m_dimension.x, &m_dimension.y, &m_channelCount, 4);
-		m_valid = m_data;
-	}
-	~Image() {
-		if (m_data)
-			stbi_image_free(m_data);
-	}
+	Image(const std::filesystem::path& filePath);
+	~Image();
 
 	Image(const Image&) = delete;
 	Image& operator=(const Image&) = delete;
-	Image(Image&& other) noexcept
-	    : m_data(other.m_data),
-	      m_dimension(other.m_dimension),
-	      m_channelCount(other.m_channelCount),
-	      m_loaded(other.m_loaded),
-	      m_valid(other.m_valid) {
-		other.m_data = nullptr;
-		other.m_valid = false;
+	Image(Image&& other) noexcept;
+	Image& operator=(Image&& other) noexcept;
+
+	u8* data() { return m_data; };
+	const u8* data() const { return m_data; };
+	u32 size() const {
+		return m_meta.dimension.x * m_meta.dimension.y *
+		       RequiredChannelCount;
 	}
+	std::span<u8> span() { return std::span<u8>(m_data, size()); }
+	std::span<const u8> span() const { return std::span<const u8>(m_data, size()); }
 
-	Image& operator=(Image&& other) noexcept {
-		if (this != &other) {
-			if (m_data) stbi_image_free(m_data);
-			m_data = other.m_data;
-			m_dimension = other.m_dimension;
-			m_channelCount = other.m_channelCount;
-			m_loaded = other.m_loaded;
-			m_valid = other.m_valid;
-
-			other.m_data = nullptr;
-			other.m_valid = false;
-		}
-		return *this;
-	}
-
-	u8* data() const { return m_data; };
-	Coord dimension() const { return m_dimension; }
-	int channelCount() const { return m_channelCount; };
-	bool valid() const { return m_valid; }
-
-	u32 size() const { return m_dimension.x * m_dimension.y * 4; } // Forced 4 channels
-	std::span<u8> span() const { return std::span<u8>(m_data, size()); }
+	uvec2 dimension() const { return m_meta.dimension; }
+	u8 channelCount() const { return m_meta.channelCount; };
+	bool valid() const { return m_data; }
 
 private:
 	u8* m_data = nullptr;
-	Coord m_dimension{};
-	int m_channelCount = 0;
-	bool m_loaded = false, m_valid = false;
+	struct Meta_impl {
+		uvec2 dimension{};
+		u8 channelCount{};
+	} m_meta;
 };
 } // namespace tx
