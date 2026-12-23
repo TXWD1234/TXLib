@@ -39,13 +39,14 @@ void Framework::run(std::function<void(Framework&)> update,
 	m_state.last = std::chrono::steady_clock::now();
 
 	while (!glfwWindowShouldClose(m_window->handle)) {
-		m_inputContext.update();
+		m_inputContext.poll();
 
 		if (m_param.FixTickRate) {
 			advanceTimeAcc_impl();
 			m_state.accumulator = std::min(
 			    m_state.accumulator, tickFindAccCeil_impl());
 			while (m_state.accumulator >= tickFindInterval_impl()) {
+				m_inputContext.update();
 				update(*this);
 				m_state.accumulator -= tickFindInterval_impl();
 			}

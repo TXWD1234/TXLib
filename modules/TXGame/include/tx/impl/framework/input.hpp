@@ -182,13 +182,15 @@ struct InputContext {
 	dvec2 mousePos;
 
 	void update() {
-		window->pollEvents();
 		mouseLastPos = std::exchange(
 		    mousePos, InputInterface::mousePos(window));
 		if (first) {
 			first = false;
 			mouseLastPos = mousePos;
 		}
+	}
+	void poll() {
+		window->pollEvents();
 	}
 
 	WindowContext* window = nullptr;
