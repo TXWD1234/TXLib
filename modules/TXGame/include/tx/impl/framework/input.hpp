@@ -3,7 +3,7 @@
 
 #pragma once
 #include "tx/basic_types.hpp"
-#include "tx/impl/framework/window.hpp"
+#include "tx/impl/framework/window_context.hpp"
 #include <utility>
 
 namespace tx::gm {
@@ -163,18 +163,18 @@ enum class InputMod : u32 {
 namespace impl {
 // direct glfw call wrapper
 struct InputInterface {
-	static bool keyDown(impl::Window*, InputKey key);
-	static bool mouseDown(impl::Window*, InputMouse mouse);
+	static bool keyDown(impl::WindowContext*, InputKey key);
+	static bool mouseDown(impl::WindowContext*, InputMouse mouse);
 
-	static dvec2 mousePos(impl::Window*);
-	static void mouseLock(impl::Window*);
-	static void mouseHide(impl::Window*);
-	static void mouseNormal(impl::Window*);
+	static dvec2 mousePos(impl::WindowContext*);
+	static void mouseLock(impl::WindowContext*);
+	static void mouseHide(impl::WindowContext*);
+	static void mouseNormal(impl::WindowContext*);
 };
 // input state manager
 // a persistent member of Framework
 struct InputContext {
-	InputContext(Window* window_) : window(window_) {}
+	InputContext(WindowContext* window_) : window(window_) {}
 
 	// input state
 	bool first = true;
@@ -191,18 +191,18 @@ struct InputContext {
 		}
 	}
 
-	Window* window = nullptr;
+	WindowContext* window = nullptr;
 };
 } // namespace impl
 
 class Input;
 namespace impl {
-Input makeInput(impl::InputContext&);
+Input framework_makeInput(impl::InputContext&);
 }
 
 // lightweight user handle interface
 class Input {
-	friend Input impl::makeInput(impl::InputContext&);
+	friend Input impl::framework_makeInput(impl::InputContext&);
 
 public:
 	bool keyDown(InputKey key) const { return impl::InputInterface::keyDown(m_context->window, key); }
@@ -220,7 +220,7 @@ private:
 };
 
 namespace impl {
-inline Input makeInput(impl::InputContext& context) { return Input(context); }
+inline Input framework_makeInput(impl::InputContext& context) { return Input(context); }
 } // namespace impl
 
 } // namespace tx::gm

@@ -4,6 +4,7 @@
 #pragma once
 #include "tx/impl/framework/parameters.hpp"
 #include "tx/impl/framework/input.hpp"
+#include "tx/impl/framework/window.hpp"
 #include <memory>
 #include <chrono>
 #include <functional>
@@ -15,7 +16,7 @@ namespace tx::gm {
 class Framework;
 
 namespace impl {
-struct Window;
+struct WindowContext;
 struct FrameworkAccessor;
 } // namespace impl
 
@@ -48,11 +49,11 @@ public:
 
 	// ---------------- Input ----------------
 
-	Input input() { return impl::makeInput(m_inputContext); }
+	Input input() { return impl::framework_makeInput(m_inputContext); }
 
 	// ---------------- Window ----------------
 
-	uvec2 getWindowSize() const;
+	Window window() { return impl::framework_makeWindow(m_window.get()); }
 
 private:
 	// ================ Members ================
@@ -64,7 +65,7 @@ private:
 		GLFW();
 		~GLFW();
 	} glfw;
-	std::unique_ptr<impl::Window> m_window;
+	std::unique_ptr<impl::WindowContext> m_window;
 	struct GLAD {
 		inline static bool inited = false;
 		GLAD();

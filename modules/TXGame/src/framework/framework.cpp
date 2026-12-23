@@ -1,7 +1,7 @@
 // Copyright (c) 2025 TXLib. Licensed under the MIT License.
 // Module: TXGame
 
-#include "tx/impl/framework/window.hpp"
+#include "tx/impl/framework/window_context.hpp"
 #include "tx/impl/framework/framework.hpp"
 #include "tx/graphics.h"
 #include <GLFW/glfw3.h>
@@ -29,17 +29,10 @@ Framework::GLAD::GLAD() {
 }
 
 Framework::Framework(const FrameworkParameters& param)
-    : m_window(std::make_unique<impl::Window>(param.Window)),
+    : m_window(std::make_unique<impl::WindowContext>(param.Window)),
       m_param(param.MainLoop),
       m_inputContext(m_window.get()) { applyGLSettings_impl(param.Render); }
 Framework::~Framework() = default;
-
-uvec2 Framework::getWindowSize() const {
-	int x, y;
-	glfwGetWindowSize(m_window->handle, &x, &y);
-	return uvec2{ static_cast<u32>(x),
-	              static_cast<u32>(y) };
-}
 
 void Framework::run(std::function<void(Framework&)> update,
                     std::function<void(Framework&)> render) {

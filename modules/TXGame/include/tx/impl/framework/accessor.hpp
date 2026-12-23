@@ -6,10 +6,10 @@
 
 #pragma once
 #include "tx/impl/framework/framework.hpp"
-#include "tx/impl/framework/window.hpp"
+#include "tx/impl/framework/window_context.hpp"
 
 namespace tx::gm::impl {
 struct FrameworkAccessor {
-	static Window* window(Framework& fw) { return fw.m_window.get(); }
+	static WindowContext* window(Framework& fw) { return fw.m_window.get(); }
 };
 } // namespace tx::gm::impl

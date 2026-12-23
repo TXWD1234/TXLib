@@ -3,7 +3,9 @@
 
 #pragma once
 
+// IWYU pragma: begin_exports
 #include "tx/upset.hpp"
+// IWYU pragma: end_exports
 #include "tx/basic_types.hpp"
 #include "tx/math.h"
 #include "tx/type_traits.hpp"
