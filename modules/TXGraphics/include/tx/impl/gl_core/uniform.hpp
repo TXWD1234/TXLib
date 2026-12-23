@@ -32,6 +32,12 @@ inline u32 getShaderStorageOffsetAlignment() {
 	}();
 	return alignment;
 }
+template <class T>
+static u32 findObjectStorageCount_impl(u32 elementCount) {
+	return tx::nextAlign(
+	    static_cast<u32>(elementCount * sizeof(T)),
+	    static_cast<u32>(impl::details::getShaderStorageOffsetAlignment()));
+}
 } // namespace impl::details
 
 
@@ -167,7 +173,8 @@ class ShaderStorageBufferObject {
 public:
 	ShaderStorageBufferObject(u32 bufferCount = DefaultBufferCount,
 	                          u32 bufferSize = DefaultBufferSize)
-	    : m_buffer(bufferCount, findObjectStorageCount_impl(bufferSize)) {}
+	    : m_buffer(bufferCount,
+		           impl::details::findObjectStorageCount_impl<T>(bufferSize)) {}
 
 	ShaderStorageBufferObject(const ShaderStorageBufferObject& other) = delete;
 	ShaderStorageBufferObject& operator=(const ShaderStorageBufferObject& other) = delete;
@@ -277,13 +284,29 @@ public:
 
 private:
 	RingBufferObject<std::byte> m_buffer;
-
-	static u32 findObjectStorageCount_impl(u32 elementCount) {
-		return tx::nextAlign(
-		    static_cast<u32>(elementCount * sizeof(T)),
-		    static_cast<u32>(impl::details::getShaderStorageOffsetAlignment()));
-	}
 };
 template <class T>
 using SSBO = ShaderStorageBufferObject<T>;
+
+template <class T>
+    requires std::is_trivially_copyable_v<T>
+class StaticShaderStorageBufferObject {
+public:
+	StaticShaderStorageBufferObject(u32 size, const T* ptr = nullptr)
+	    : m_buffer(size, ptr) {}
+	StaticShaderStorageBufferObject(std::span<const T> data)
+	    : m_buffer(data.size(), data.data()) {}
+
+public:
+	void bind(u32 binding) const {
+		gl::bindBufferRange(gl::enums::SHADER_STORAGE_BUFFER,
+		                    binding, m_buffer.id(),
+		                    0, m_buffer.size());
+	}
+
+private:
+	StaticBufferObject<T> m_buffer;
+};
+template <class T>
+using SSSBO = StaticShaderStorageBufferObject<T>;
 } // namespace tx::RenderEngine

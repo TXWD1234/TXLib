@@ -19,7 +19,7 @@ target will be created with the name ${NAME}.
 function(tx_add_lib)
 
 	set(options "")
-	set(oneValueArgs NAME LOCAL_DIR BIN_DIR VERSION REPOSITORY PACKAGE)
+	set(oneValueArgs NAME LOCAL_DIR BIN_DIR REPOSITORY VERSION PACKAGE)
 	set(multiValueArgs "")
 	cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 

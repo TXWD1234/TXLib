@@ -2,15 +2,15 @@
 // Module: TXGraphics
 
 #pragma once
-#include "tx/impl/data_utils.hpp"
 #include "tx/impl/gl_core/basic_gl_utils.hpp"
-#include "tx/impl/gl_core/fence.hpp"
+#include "tx/impl/data_utils.hpp"
 #include "tx/basic_types.hpp"
 #include "tx/upset.hpp"
 #include <memory>
 #include <concepts>
 #include <span>
 #include <type_traits>
+#include <stdexcept>
 
 namespace tx::RenderEngine {
 namespace impl {
@@ -23,7 +23,6 @@ enum class ioMode : u32 {
 };
 }
 
-// Can only be move or referenced. Copying is disabled.
 template <class T>
 class BufferObject {
 public:
@@ -51,7 +50,7 @@ protected:
 		if (m_id) gl::deleteBuffers(1, &m_id);
 	}
 
-	// after reinit, the caller of will take ownership of the old buffer
+	// after reinit, the caller will take ownership of the old buffer
 	gid reinit() {
 		gid oldId = m_id;
 		m_id = 0;
@@ -62,7 +61,6 @@ protected:
 	gid m_id = 0;
 };
 
-// Can only be move or refernced. Copying is disabled.
 template <class T>
 class StaticBufferObject : public BufferObject<T> {
 public:
@@ -76,14 +74,16 @@ private:
 
 	void alloc_impl(u32 count, const T* ptr = nullptr) {
 		if (!this->m_id) gl::createBuffers(1, &this->m_id);
-		gl::namedBufferStorage(this->m_id, count * sizeof(T), (void*)ptr, enumval(impl::ioMode::Static));
-		m_size = count;
+		if (count == 0) throw std::runtime_error(
+			"tx::re::StaticBufferObject: Invalid Argument. size must not be 0");
+		m_size = count * sizeof(T);
+		gl::namedBufferStorage(this->m_id, m_size,
+		                       (void*)ptr, enumval(impl::ioMode::Static));
 	}
 };
 template <class T>
 using SBO = StaticBufferObject<T>;
 
-// Can only be move or refernced. Copying is disabled.
 template <class T>
 class DynamicBufferObject : public BufferObject<T> {
 public:
@@ -132,8 +132,13 @@ private:
 
 	void alloc_impl(u32 count, const T* ptr = nullptr) {
 		if (!this->m_id) gl::createBuffers(1, &this->m_id);
-		gl::namedBufferStorage(this->m_id, count * sizeof(T), (void*)ptr, enumval(impl::ioMode::Dynamic));
-		m_data = static_cast<T*>(gl::mapNamedBufferRange(this->m_id, 0, count * sizeof(T), enumval(impl::ioMode::Dynamic)));
+		if (count == 0) throw std::runtime_error(
+			"tx::re::DynamicBufferObject: Invalid Argument. size must not be 0");
+		gl::namedBufferStorage(this->m_id, count * sizeof(T),
+		                       (void*)ptr, enumval(impl::ioMode::Dynamic));
+		m_data = static_cast<T*>(
+		    gl::mapNamedBufferRange(this->m_id, 0, count * sizeof(T),
+			                        enumval(impl::ioMode::Dynamic)));
 		m_size = count;
 	}
 };
@@ -266,7 +271,8 @@ private:
 	    requires std::invocable<Func, impl::RingBufferObjectDeleter&&>
 	void resize_impl(Func&& submitDeleter) {
 		m_bufferSize *= 2;
-		submitDeleter(impl::RingBufferObjectDeleter{ m_buffer.resize(m_bufferSize * m_bufferCount) });
+		submitDeleter(impl::RingBufferObjectDeleter{
+		    m_buffer.resize(m_bufferSize * m_bufferCount) });
 		m_preparedPart.offset = 0;
 		m_usageFence = std::make_shared<u32>(0);
 	}
