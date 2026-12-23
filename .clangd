@@ -9,6 +9,8 @@ CompileFlags:
     - -Wall
     - -Wextra
     - -fdelayed-template-parsing
+Completion:
+  HeaderInsertion: Never
 InlayHints:
   Enabled: Yes
   DeducedTypes: No       # Stops crashes on decltype(auto) / auto returns

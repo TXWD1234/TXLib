@@ -6,6 +6,7 @@
 
 #pragma once
 #include "tx/impl/framework/parameters.hpp"
+#include "tx/impl/framework/input_enums.hpp"
 #include "tx/type_traits.hpp"
 #include "tx/gl.h"
 #include <GLFW/glfw3.h>
@@ -92,6 +93,8 @@ private:
 
 		glfwSetWindowUserPointer(handle, &this->WindowState);
 		initResizeCallback_impl();
+		initKeyCallback_impl();
+		initScrollCallback_impl();
 	}
 
 	void initResizeCallback_impl() {
@@ -101,6 +104,24 @@ private:
 			    static_cast<WindowState_t*>(
 			        glfwGetWindowUserPointer(window))
 			        ->resize(uvec2(width, height));
+		    });
+	}
+	void initKeyCallback_impl() {
+		glfwSetKeyCallback(
+		    handle, [](GLFWwindow* window, i32 key, i32, i32 action, i32 mod) {
+			    static_cast<WindowState_t*>(
+			        glfwGetWindowUserPointer(window))
+			        ->key(static_cast<InputKey>(key),
+					      static_cast<InputAction>(action),
+					      static_cast<InputMod>(mod));
+		    });
+	}
+	void initScrollCallback_impl() {
+		glfwSetScrollCallback(
+		    handle, [](GLFWwindow* window, f64, f64 yoffset) {
+			    static_cast<WindowState_t*>(
+			        glfwGetWindowUserPointer(window))
+			        ->scroll(yoffset);
 		    });
 	}
 
@@ -130,6 +151,9 @@ public:
 		 */
 
 		std::function<void(uvec2)> resize = tx::Nothing{};
+
+		std::function<void(InputKey, InputAction, InputMod)> key = tx::Nothing{};
+		std::function<void(f64)> scroll = tx::Nothing{};
 	} WindowState;
 };
 } // namespace tx::gm::impl

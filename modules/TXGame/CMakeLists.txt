@@ -18,6 +18,7 @@ tx_txlib_module(
 		"framework/parameters.hpp"
 		"framework/accessor.hpp"
 		"framework/window_context.hpp"
+		"framework/input_enums.hpp"
 		"framework/input.hpp"
 		"framework/window.hpp"
 	SOURCES

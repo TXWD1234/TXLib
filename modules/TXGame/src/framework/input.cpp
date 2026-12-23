@@ -22,7 +22,6 @@ bool InputInterface::keyDown(impl::WindowContext* window, InputKey key) {
 bool InputInterface::mouseDown(impl::WindowContext* window, InputMouse mouse) {
 	return glfwGetMouseButton(window->handle, static_cast<int>(mouse));
 }
-
 dvec2 InputInterface::mousePos(impl::WindowContext* window) {
 	dvec2 ret;
 	glfwGetCursorPos(window->handle, &ret.x, &ret.y);
@@ -37,6 +36,16 @@ void InputInterface::mouseHide(impl::WindowContext* window) {
 void InputInterface::mouseNormal(impl::WindowContext* window) {
 	glfwSetInputMode(window->handle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 }
+
+void InputContext::poll() const { window->pollEvents(); }
 } // namespace impl
+
+void Input::onKey(std::function<void(InputKey, InputAction, InputMod)> cb) {
+	m_context->window->WindowState.key = cb;
+}
+void Input::onScroll(std::function<void(f64)> cb) {
+	m_context->window->WindowState.scroll = cb;
+}
+
 
 } // namespace tx::gm

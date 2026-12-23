@@ -2,7 +2,6 @@
 // Module: TXGame
 
 #pragma once
-#include "tx/impl/framework/window_context.hpp"
 #include "tx/math.h"
 
 namespace tx::gm {
