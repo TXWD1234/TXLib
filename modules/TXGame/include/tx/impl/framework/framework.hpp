@@ -5,6 +5,7 @@
 #include "tx/impl/framework/parameters.hpp"
 #include "tx/impl/framework/input.hpp"
 #include "tx/impl/framework/window.hpp"
+#include "tx/impl/framework/stat_manager.hpp"
 #include <memory>
 #include <chrono>
 #include <functional>
@@ -32,9 +33,11 @@ public:
 	// ================ Main Loop ================
 
 	void run(std::function<void()> update,
-	         std::function<void()> render);
+	         std::function<void()> render,
+	         std::function<void(StatManager::Record)> stat = tx::Nothing{});
 	void run(std::function<void(Framework&)> update,
-	         std::function<void(Framework&)> render);
+	         std::function<void(Framework&)> render,
+	         std::function<void(StatManager::Record)> stat = tx::Nothing{});
 
 public:
 	// ================ Public Interface ================
@@ -80,6 +83,8 @@ private:
 	} m_state;
 
 	impl::InputContext m_inputContext;
+
+	StatManager m_stat;
 
 private:
 	// ================ Main Loop Helpers ================

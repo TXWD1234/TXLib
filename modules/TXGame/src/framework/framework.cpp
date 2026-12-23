@@ -35,7 +35,8 @@ Framework::Framework(const FrameworkParameters& param)
 Framework::~Framework() = default;
 
 void Framework::run(std::function<void(Framework&)> update,
-                    std::function<void(Framework&)> render) {
+                    std::function<void(Framework&)> render,
+                    std::function<void(StatManager::Record)> stat) {
 	m_state.last = std::chrono::steady_clock::now();
 
 	while (!glfwWindowShouldClose(m_window->handle)) {
@@ -47,7 +48,10 @@ void Framework::run(std::function<void(Framework&)> update,
 			    m_state.accumulator, tickFindAccCeil_impl());
 			while (m_state.accumulator >= tickFindInterval_impl()) {
 				m_inputContext.update();
-				update(*this);
+				{
+					auto _ = m_stat.update();
+					update(*this);
+				}
 				m_state.accumulator -= tickFindInterval_impl();
 			}
 		} else {
@@ -56,15 +60,21 @@ void Framework::run(std::function<void(Framework&)> update,
 
 		gl::clear(gl::enums::COLOR_BUFFER_BIT);
 
-		render(*this);
+		{
+			auto _ = m_stat.render();
+			render(*this);
+		}
+		m_stat.poll(stat);
 
 		glfwSwapBuffers(m_window->handle);
 	}
 }
 void Framework::run(std::function<void()> update,
-                    std::function<void()> render) {
+                    std::function<void()> render,
+                    std::function<void(StatManager::Record)> stat) {
 	run([update_ = std::move(update)](Framework&) { update_(); },
-	    [render_ = std::move(render)](Framework&) { render_(); });
+	    [render_ = std::move(render)](Framework&) { render_(); },
+	    stat);
 }
 
 void Framework::applyGLSettings_impl(const RenderParameters& param) {

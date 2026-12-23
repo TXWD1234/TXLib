@@ -21,6 +21,7 @@ tx_txlib_module(
 		"framework/input_enums.hpp"
 		"framework/input.hpp"
 		"framework/window.hpp"
+		"framework/stat_manager.hpp"
 	SOURCES
 		"framework/framework.cpp"
 		"framework/input.cpp"

@@ -146,7 +146,7 @@ using ParseLastAllocArg = impl::parse_last_arg_t<
 // tx::type_list_t<remaining_args...>
 template <class... Args>
 using ForwardLastAllocArgRemainder =
-    impl::foward_last_arg_remainder_t<
+    impl::forward_last_arg_remainder_t<
         details::allocator_last_arg_pred, Args...>;
 } // namespace impl
 } // namespace tx

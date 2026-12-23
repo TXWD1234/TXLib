@@ -292,7 +292,7 @@ using parse_last_arg_t = typename decltype([] {
 // acquire the type list containing the remaining arguments after extracting
 // the last argument
 template <class Pred, class... Args>
-using foward_last_arg_remainder_t = decltype([] {
+using forward_last_arg_remainder_t = decltype([] {
 	using list = tx::type_list_t<Args...>;
 	if constexpr (impl::verify_last_arg_v<Pred, Args...>)
 		return tx::type_list_sublist_t<
@@ -488,4 +488,4 @@ struct enum_type<TypeEnum::U32> {
 template <TypeEnum T>
 using enum_type_t = typename enum_type<T>::type;
 
-}; // namespace tx
+} // namespace tx
