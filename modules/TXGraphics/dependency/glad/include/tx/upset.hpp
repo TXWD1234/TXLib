@@ -17,8 +17,8 @@ using sizei_t = int; // GLsizei
 using boolean_t = unsigned char; // GLboolean
 using bitfield_t = unsigned int; // GLbitfield
 using char_t = char; // GLchar
-using sizeiptr_t = ptrdiff_t; // GLsizeiptr
-using intptr_t = ptrdiff_t; // GLintptr
+using sizeiptr_t = std::ptrdiff_t; // GLsizeiptr
+using intptr_t = std::ptrdiff_t; // GLintptr
 using sync_t = void*; // GLsync
 
 // --- Initialization ---
