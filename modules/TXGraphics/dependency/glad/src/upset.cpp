@@ -1,9 +1,8 @@
 // This file is a backend wrapper of TXLib for glad
 // Copyright@GLAD
 
-#include "glad/glad.h"
 #include "tx/upset.hpp"
-#include <cstdint>
+#include "glad/glad.h"
 #include <iostream>
 
 namespace gl {
@@ -56,6 +55,7 @@ void enableVertexArrayAttrib(uint_t vaobj, uint_t index) { glEnableVertexArrayAt
 void vertexArrayAttribBinding(uint_t vaobj, uint_t attribindex, uint_t bindingindex) { glVertexArrayAttribBinding(vaobj, attribindex, bindingindex); }
 void vertexArrayVertexBuffer(uint_t vaobj, uint_t bindingindex, uint_t buffer, intptr_t offset, sizei_t stride) { glVertexArrayVertexBuffer(vaobj, bindingindex, buffer, offset, stride); }
 void vertexArrayBindingDivisor(uint_t vaobj, uint_t bindingindex, uint_t divisor) { glVertexArrayBindingDivisor(vaobj, bindingindex, divisor); }
+void vertexArrayElementBuffer(uint_t vaobj, uint_t buffer) { glVertexArrayElementBuffer(vaobj, buffer); }
 
 // --- Textures (DSA) ---
 void createTextures(enum_t target, sizei_t n, uint_t* textures) { glCreateTextures(target, n, textures); }
@@ -98,6 +98,7 @@ void getProgramPipelineInfoLog(uint_t pipeline, sizei_t bufSize, sizei_t* length
 void drawArrays(enum_t mode, int_t first, sizei_t count) { glDrawArrays(mode, first, count); }
 void drawArraysInstanced(enum_t mode, int_t first, sizei_t count, sizei_t instancecount) { glDrawArraysInstanced(mode, first, count, instancecount); }
 void drawArraysInstancedBaseInstance(enum_t mode, int_t first, sizei_t count, sizei_t instancecount, uint_t baseinstance) { glDrawArraysInstancedBaseInstance(mode, first, count, instancecount, baseinstance); }
+void multiDrawElementsIndirect(enum_t mode, enum_t type, const void* indirect, sizei_t drawcount, sizei_t stride) { glMultiDrawElementsIndirect(mode, type, indirect, drawcount, stride); }
 void bindVertexArray(uint_t array) { glBindVertexArray(array); }
 void useProgram(uint_t program) { glUseProgram(program); }
 void bindProgramPipeline(uint_t pipeline) { glBindProgramPipeline(pipeline); }
@@ -106,6 +107,7 @@ sync_t fenceSync(enum_t condition, bitfield_t flags) { return glFenceSync(condit
 void deleteSync(sync_t sync) { glDeleteSync((GLsync)sync); }
 enum_t clientWaitSync(sync_t sync, bitfield_t flags, uint64_t timeout) { return glClientWaitSync((GLsync)sync, flags, timeout); }
 void bindBufferRange(enum_t target, uint_t index, uint_t buffer, intptr_t offset, sizeiptr_t size) { return glBindBufferRange(target, index, buffer, offset, size); }
+void bindBuffer(enum_t target, uint_t buffer) { return glBindBuffer(target, buffer); }
 
 // misc
 void getIntegerv(enum_t pname, int_t* data) { glGetIntegerv(pname, data); }

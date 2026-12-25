@@ -10,6 +10,23 @@
 namespace tx {
 namespace RenderEngine {
 
+// ################ Simple Pipeline ################
+
+namespace impl {
+class ShaderBindingManager {
+public:
+	static void bind(gid shader) {
+		if (CurrentBoundShader != shader) {
+			CurrentBoundShader = shader;
+			gl::useProgram(shader);
+		}
+	}
+
+private:
+	inline static gid CurrentBoundShader = 0;
+};
+} // namespace impl
+
 // designed for SSBO oriented, single shader draw calls with instancing
 // targeted to be as basic and as simple as possible
 // a manager instance is corresponding to one single shader; however
@@ -17,7 +34,13 @@ namespace RenderEngine {
 class SimpleDrawCallManager {
 public:
 	SimpleDrawCallManager(const ShaderProgram& shader)
-	    : shaderId(shader.id()) { bindVAO_impl(); }
+	    : shaderId(shader.id()) { impl::SimpleVAOManager::reference(); }
+	~SimpleDrawCallManager() { impl::SimpleVAOManager::release(); }
+
+	SimpleDrawCallManager(const SimpleDrawCallManager& other) = delete;
+	SimpleDrawCallManager& operator=(const SimpleDrawCallManager& other) = delete;
+	SimpleDrawCallManager(SimpleDrawCallManager&& other) = delete;
+	SimpleDrawCallManager& operator=(SimpleDrawCallManager&& other) = delete;
 
 public:
 	u32 begin = 0, count = 0, instanceCount = 0;
@@ -25,30 +48,52 @@ public:
 	gid shaderId = 0;
 
 	void draw() {
-		bindShader_impl(shaderId);
+		impl::ShaderBindingManager::bind(shaderId);
 		gl::drawArraysInstanced(drawMode, begin, count, instanceCount);
-	}
-
-private:
-	// dummy
-	static void bindVAO_impl() {
-		static SimpleVAO vao = []() {
-			SimpleVAO _{};
-			gl::bindVertexArray(_.id);
-			return _;
-		}();
-	}
-
-private:
-	inline static gid CurrentBoundShader = 0;
-	static void bindShader_impl(gid id) {
-		if (CurrentBoundShader != id) {
-			gl::useProgram(id);
-			CurrentBoundShader = id;
-		}
 	}
 };
 using SDCM = SimpleDrawCallManager;
+
+// ################ Multi Draw Indirect ################
+
+class MDIDrawCallManager {
+public:
+	struct Command {
+		uint32_t count; // Number of indices to draw
+		uint32_t instanceCount; // Number of instances (0 = skip draw)
+		uint32_t indexBegin; // Offset into the index buffer (in indices, not bytes)
+		int32_t vertexBegin; // Added to each index before fetching from VBO
+		uint32_t instanceBegin; // Base instance offset (often used to index per-draw data)
+	};
+
+public:
+	MDIDrawCallManager(const ShaderProgram& shader)
+	    : shaderId(shader.id()) { impl::SimpleVAOManager::reference(); }
+	~MDIDrawCallManager() { impl::SimpleVAOManager::release(); }
+
+	MDIDrawCallManager(const MDIDrawCallManager& other) = delete;
+	MDIDrawCallManager& operator=(const MDIDrawCallManager& other) = delete;
+	MDIDrawCallManager(MDIDrawCallManager&& other) = delete;
+	MDIDrawCallManager& operator=(MDIDrawCallManager&& other) = delete;
+
+	// I don't care I just want this to work
+	// OpenGL sucks so this is justified to suck
+	void draw(gid commandBufferId, u32 commandBufferOffset, u32 commandCount) {
+		gl::bindBuffer(gl::enums::DRAW_INDIRECT_BUFFER, commandBufferId);
+		impl::ShaderBindingManager::bind(shaderId);
+		gl::multiDrawElementsIndirect(
+		    gl::enums::TRIANGLES, gl::enums::UNSIGNED_INT,
+		    reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
+		        commandBufferOffset * sizeof(Command))),
+		    commandCount, 0); // hardcoded because I DON'T CARE AHHH
+	}
+	void setIndexBuffer(gid id) { impl::SimpleVAOManager::vao().setIndexArray(id); }
+
+	gid shaderId = 0;
+};
+using MDIDCM = MDIDrawCallManager;
+
+// ################ Legacy Pipeline ################
 
 // since some objects such as tx::RE::RingBufferObject have resize method, it's internal gid might change.
 // therefore the set*() functions should be called before every draw call

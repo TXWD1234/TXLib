@@ -6,6 +6,7 @@
 #include "buffer.hpp"
 #include <concepts>
 #include <vector>
+#include <optional>
 
 namespace tx {
 namespace RenderEngine {
@@ -28,11 +29,33 @@ struct SimpleVAO {
 
 	gid id = 0;
 
+	// for mdi
+	void setIndexArray(gid bufId) { gl::vertexArrayElementBuffer(id, bufId); }
+
 private:
 	void uninit_impl() {
 		if (id) gl::deleteVertexArrays(1, &id);
 	}
 };
+namespace impl {
+class SimpleVAOManager {
+	inline static std::optional<SimpleVAO> m_vao;
+	inline static u32 referenceCounter = 0;
+
+public:
+	static void reference() {
+		if (referenceCounter++ == 0) {
+			m_vao.emplace();
+			gl::bindVertexArray(m_vao->id);
+		}
+	}
+	static void release() {
+		if (--referenceCounter == 0)
+			m_vao.reset();
+	}
+	static SimpleVAO& vao() { return m_vao.value(); }
+};
+} // namespace impl
 
 // VAO Wrapper
 // SoA Design - One buffer per attribute

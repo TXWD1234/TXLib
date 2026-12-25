@@ -49,6 +49,7 @@ void enableVertexArrayAttrib(uint_t vaobj, uint_t index);
 void vertexArrayAttribBinding(uint_t vaobj, uint_t attribindex, uint_t bindingindex);
 void vertexArrayVertexBuffer(uint_t vaobj, uint_t bindingindex, uint_t buffer, intptr_t offset, sizei_t stride);
 void vertexArrayBindingDivisor(uint_t vaobj, uint_t bindingindex, uint_t divisor);
+void vertexArrayElementBuffer(uint_t vaobj, uint_t buffer);
 
 // --- Textures (DSA) ---
 void createTextures(enum_t target, sizei_t n, uint_t* textures);
@@ -61,7 +62,6 @@ void copyImageSubData(uint_t srcName, enum_t srcTarget, int_t srcLevel, int_t sr
 uint64_t getTextureHandleARB(uint_t texture);
 void makeTextureHandleResidentARB(uint64_t handle);
 void makeTextureHandleNonResidentARB(uint64_t handle);
-
 
 // --- Shaders & Programs ---
 uint_t createShader(enum_t type);
@@ -92,6 +92,7 @@ void getProgramPipelineInfoLog(uint_t pipeline, sizei_t bufSize, sizei_t* length
 void drawArrays(enum_t mode, int_t first, sizei_t count);
 void drawArraysInstanced(enum_t mode, int_t first, sizei_t count, sizei_t instancecount);
 void drawArraysInstancedBaseInstance(enum_t mode, int_t first, sizei_t count, sizei_t instancecount, uint_t baseinstance);
+void multiDrawElementsIndirect(enum_t mode, enum_t type, const void* indirect, sizei_t drawcount, sizei_t stride);
 void bindVertexArray(uint_t array);
 void useProgram(uint_t program);
 void bindProgramPipeline(uint_t pipeline);
@@ -100,6 +101,7 @@ sync_t fenceSync(enum_t condition, bitfield_t flags);
 void deleteSync(sync_t sync);
 enum_t clientWaitSync(sync_t sync, bitfield_t flags, uint64_t timeout);
 void bindBufferRange(enum_t target, uint_t index, uint_t buffer, intptr_t offset, sizeiptr_t size);
+void bindBuffer(enum_t target, uint_t buffer);
 
 // misc
 void getIntegerv(enum_t pname, int_t* data);
