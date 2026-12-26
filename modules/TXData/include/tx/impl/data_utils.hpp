@@ -86,6 +86,20 @@ constexpr u32 binarySearch(
 	return InvalidU32;
 }
 
+struct IndexRange {
+	u32 offset = 0;
+	u32 size = 0;
+
+	[[nodiscard]] constexpr u32 begin() const noexcept { return offset; }
+	[[nodiscard]] constexpr u32 end() const noexcept { return offset + size; }
+	[[nodiscard]] constexpr bool empty() const noexcept { return size == 0; }
+
+	[[nodiscard]] constexpr static IndexRange fromBounds(
+	    u32 begin, u32 end) noexcept { return IndexRange{ begin, end - begin }; }
+	[[nodiscard]] constexpr static IndexRange fromSize(
+	    u32 offset, u32 size) noexcept { return IndexRange{ offset, size }; }
+};
+
 constexpr size_t CacheLineSize = 64;
 
 template <class T>
@@ -212,15 +226,12 @@ constexpr std::span<T> consumeBuffer(std::span<T>& buffer, u32 count) {
 constexpr u32 psaDiff(const tx::index_array auto& array, u32 index) {
 	return array[index + 1] - array[index];
 }
+/// @param array either be inclusive psa; otherwise index must not be N - 1
+constexpr IndexRange psaRange(const tx::index_array auto& array, u32 index) {
+	return IndexRange::fromBounds(array[index], array[index + 1]);
+}
 
-struct IndexRange {
-	u32 offset = 0;
-	u32 size = 0;
 
-	[[nodiscard]] constexpr u32 begin() const noexcept { return offset; }
-	[[nodiscard]] constexpr u32 end() const noexcept { return offset + size; }
-	[[nodiscard]] constexpr bool empty() const noexcept { return size == 0; }
-};
 
 // ################ STL Addon ################
 
