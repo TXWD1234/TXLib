@@ -132,6 +132,7 @@ public:
 	void clear() {
 		m_data.clear();
 		partAttribs.clear();
+		partOrder.clear();
 	}
 	// keep partitions
 	void clearData() {

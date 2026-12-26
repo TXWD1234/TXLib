@@ -8,6 +8,7 @@
 #include <iterator>
 #include <tuple>
 #include <utility>
+#include <ranges>
 
 namespace tx {
 
@@ -82,7 +83,6 @@ template <class Pred, class... Ts>
 constexpr bool satisfies_any_v =
     (std::is_invocable_r_v<bool, Pred, std::type_identity<Ts>> && ...) &&
     (Pred{}(std::type_identity<Ts>{}) || ...);
-
 
 // ################ Type List ################
 /**
@@ -341,6 +341,10 @@ template <class T>
 concept numeric = (std::integral<T> || std::floating_point<T>) &&
                   !std::same_as<T, bool>;
 
+// index
+template <class T>
+concept index = (std::integral<T>) && !std::same_as<T, bool>;
+
 // byte_like
 template <class T>
 concept byte_like = sizeof(T) == 1 &&
@@ -354,6 +358,22 @@ template <class T, class ET>
 concept array_type =
     std::is_array_v<std::remove_reference_t<T>> &&
     std::is_same_v<std::remove_extent_t<std::remove_reference_t<T>>, ET>;
+
+template <class C>
+concept indexable =
+    std::ranges::random_access_range<C> ||
+    (std::is_pointer_v<std::remove_cvref_t<C>> &&
+	 !std::is_void_v<std::remove_pointer_t<std::remove_cvref_t<C>>>);
+
+template <class C, class ET>
+concept element_type = indexable<C> && requires(const C& t, size_t i) {
+	requires std::same_as<std::remove_cvref_t<decltype(t[i])>, ET>;
+};
+// special arrays
+template <class C>
+concept index_array = indexable<C> && requires(const C& t, size_t i) {
+	requires tx::index<std::remove_cvref_t<decltype(t[i])>>;
+};
 
 // std add on
 

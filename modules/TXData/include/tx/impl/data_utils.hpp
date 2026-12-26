@@ -56,7 +56,7 @@ inline T* resize(
 }
 
 template <std::input_iterator It>
-inline u32 findIteratorIndex(It begin, It it) {
+constexpr u32 findIteratorIndex(It begin, It it) {
 	return static_cast<u32>(std::distance(begin, it));
 }
 
@@ -67,7 +67,7 @@ concept comparison_func =
     tx::invocable_r<CompFunc, bool, const AT&, const BT&>;
 
 template <class AT, class BT, comparison_func<AT, BT> CompFunc>
-inline bool isSame(const AT& a, const BT& b, CompFunc&& cmp) {
+constexpr bool isSame(const AT& a, const BT& b, CompFunc&& cmp) {
 	return !cmp(a, b) && !cmp(b, a);
 }
 } // namespace impl
@@ -76,7 +76,7 @@ inline bool isSame(const AT& a, const BT& b, CompFunc&& cmp) {
 // not found returns 0xFFFFFFFF
 template <class T, class BT,
           impl::comparison_func<T, BT> CompFunc = std::less<>>
-u32 binarySearch(
+constexpr u32 binarySearch(
     const T& val,
     BT* bufferPtr, u32 bufferSize,
     CompFunc&& cmp = CompFunc{}) {
@@ -98,25 +98,25 @@ struct alignas(CacheLineSize) alignas(T) CacheLineStorage {
 	std::byte data[ElementCount * sizeof(T)];
 };
 
-constexpr inline u64 nextAlign(u64 index, u64 align) {
+constexpr u64 nextAlign(u64 index, u64 align) {
 	impl::assert_impl(impl::assert::is_power_two(align));
 	return (index + align - 1) & ~(align - 1);
 }
 template <class T>
-constexpr inline u64 nextAlign(u64 index) {
+constexpr u64 nextAlign(u64 index) {
 	return nextAlign(index, alignof(T));
 }
-constexpr inline u8* nextAlign(u8* ptr, u64 align) {
+constexpr u8* nextAlign(u8* ptr, u64 align) {
 	return reinterpret_cast<u8*>(static_cast<uintptr_t>(
 	    nextAlign(reinterpret_cast<uintptr_t>(ptr), align)));
 }
 template <class T>
-constexpr inline u8* nextAlign(u8* ptr) {
+constexpr u8* nextAlign(u8* ptr) {
 	return nextAlign(ptr, alignof(T));
 }
 template <class T>
     requires(!std::same_as<T, u8>)
-constexpr inline T* nextAlign(T* ptr, u64 align) {
+constexpr T* nextAlign(T* ptr, u64 align) {
 	impl::assert_impl(
 	    [=] { return align >= alignof(T); },
 	    [=] { return std::format(
@@ -128,37 +128,37 @@ constexpr inline T* nextAlign(T* ptr, u64 align) {
 }
 template <class T, class U>
     requires(!std::same_as<T, u8> && alignof(U) >= alignof(T))
-constexpr inline T* nextAlign(T* ptr) {
+constexpr T* nextAlign(T* ptr) {
 	return nextAlign(ptr, alignof(U));
 }
 
-constexpr inline u64 lastAlign(u64 index, u64 align) {
+constexpr u64 lastAlign(u64 index, u64 align) {
 	impl::assert_impl(impl::assert::is_power_two(align));
 	return index & ~(align - 1);
 }
 template <class T>
-constexpr inline u64 lastAlign(u64 index) {
+constexpr u64 lastAlign(u64 index) {
 	return lastAlign(index, alignof(T));
 }
-constexpr inline u8* lastAlign(u8* ptr, u64 align) {
+constexpr u8* lastAlign(u8* ptr, u64 align) {
 	return reinterpret_cast<u8*>(static_cast<uintptr_t>(
 	    lastAlign(reinterpret_cast<uintptr_t>(ptr), align)));
 }
 template <class T>
-constexpr inline u8* lastAlign(u8* ptr) {
+constexpr u8* lastAlign(u8* ptr) {
 	return lastAlign(ptr, alignof(T));
 }
 
 namespace impl {
 template <class T>
     requires(!std::same_as<T, u8>)
-constexpr inline T* consumeBuffer(u8*& ptr, u32 count) {
+constexpr T* consumeBuffer(u8*& ptr, u32 count) {
 	T* old = reinterpret_cast<T*>(ptr);
 	ptr += count * sizeof(T);
 	return old;
 }
 template <class T>
-constexpr inline T* consumeBuffer(T*& ptr, u32 count) {
+constexpr T* consumeBuffer(T*& ptr, u32 count) {
 	T* old = ptr;
 	ptr += count;
 	return old;
@@ -166,32 +166,51 @@ constexpr inline T* consumeBuffer(T*& ptr, u32 count) {
 } // namespace impl
 template <class T>
     requires(!std::same_as<T, u8>)
-constexpr inline std::span<T> consumeBuffer(u8*& buffer, u32& bufferSize, u32 count) {
+constexpr std::span<T> consumeBuffer(u8*& buffer, u32& bufferSize, u32 count) {
 	impl::assert_impl(impl::assert::bad_expansion(0, bufferSize, count * sizeof(T)));
 	bufferSize -= count * sizeof(T);
 	return std::span(impl::consumeBuffer<T>(buffer, count), count);
 }
 template <class T>
-constexpr inline std::span<T> consumeBuffer(T*& buffer, u32& bufferSize, u32 size) {
+constexpr std::span<T> consumeBuffer(T*& buffer, u32& bufferSize, u32 size) {
 	impl::assert_impl(impl::assert::bad_expansion(0, bufferSize, size));
 	bufferSize -= size;
 	return std::span(impl::consumeBuffer(buffer, size), size);
 }
 template <class T>
     requires(!std::same_as<T, u8>)
-constexpr inline std::span<T> consumeBuffer(std::span<u8>& buffer, u32 count) {
+constexpr std::span<T> consumeBuffer(std::span<u8>& buffer, u32 count) {
 	impl::assert_impl(impl::assert::bad_expansion(0, buffer.size(), count * sizeof(T)));
 	T* old = reinterpret_cast<T*>(buffer.data());
 	buffer = buffer.subspan(count * sizeof(T));
 	return std::span(old, count);
 }
 template <class T>
-constexpr inline std::span<T> consumeBuffer(std::span<T>& buffer, u32 count) {
+constexpr std::span<T> consumeBuffer(std::span<T>& buffer, u32 count) {
 	impl::assert_impl(impl::assert::bad_expansion(0, buffer.size(), count));
 
 	std::span<T> old = buffer.first(count);
 	buffer = buffer.subspan(count);
 	return old;
+}
+
+/**
+ * --- PSA Terminology ---
+ * Inclusive PSA
+ * size = N + 1, [0] = 0, [N] = sum of all N elements
+ * 
+ * Exclusive Begin PSA
+ * size = N, [0] = 0, [N - 1] = sum of all N elements except last element
+ * Can also be interpreted as storing the begin index of all elements.
+ * 
+ * Exclusive End PSA
+ * size = N, [0] = value of the first element, [N - 1] = sum of all N elements
+ * Can also be interpreted as storing the end index of all elements.
+ */
+
+/// @param array either be inclusive psa; otherwise index must not be N - 1
+constexpr u32 psaDiff(const tx::index_array auto& array, u32 index) {
+	return array[index + 1] - array[index];
 }
 
 struct IndexRange {
@@ -208,7 +227,7 @@ struct IndexRange {
 // Wrapper function that groups std::uninitialized_move and std::destroy
 // @return the last iterator of the destination
 template <typename InputIt, typename ForwardIt>
-ForwardIt uninitialized_relocate(InputIt first, InputIt last, ForwardIt destFirst) {
+inline ForwardIt uninitialized_relocate(InputIt first, InputIt last, ForwardIt destFirst) {
 	ForwardIt destLast = std::uninitialized_move(first, last, destFirst);
 	std::destroy(first, last);
 	return destLast;
@@ -248,7 +267,7 @@ constexpr u32 ByteSize = 8;
 
 // @param size must be power of 2
 template <std::unsigned_integral T>
-inline constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
+constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
 	impl::assert_impl(
 	    [&] { return tx::isPowTwo(size); },
 	    [=] { return std::format(
@@ -258,11 +277,11 @@ inline constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
 	return index & (size - (T)1);
 }
 template <std::unsigned_integral T>
-inline constexpr T findWrappedPhysIndex(T index, T size) {
+constexpr T findWrappedPhysIndex(T index, T size) {
 	return index % size;
 }
 template <std::signed_integral T>
-inline constexpr T findSignedWrappedPhysIndex(T index, T size) noexcept {
+constexpr T findSignedWrappedPhysIndex(T index, T size) noexcept {
 	T rem = index % size;
 	T mask = rem >> (sizeof(T) * CHAR_BIT - 1); // rem < 0 ? 0xFFFFFFFF : 0x0
 	return rem + (size & mask);
@@ -271,7 +290,7 @@ inline constexpr T findSignedWrappedPhysIndex(T index, T size) noexcept {
 template <class T, class... Args>
     requires std::constructible_from<T, Args...> &&
 	         std::assignable_from<T&, T>
-T& reconstruct(T& obj, Args&&... args) {
+constexpr T& reconstruct(T& obj, Args&&... args) {
 	return (obj = T(std::forward<Args>(args)...));
 }
 } // namespace impl
