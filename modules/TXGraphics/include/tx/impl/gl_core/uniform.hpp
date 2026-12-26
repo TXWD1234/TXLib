@@ -297,6 +297,16 @@ public:
 	StaticShaderStorageBufferObject(std::span<const T> data)
 	    : m_buffer(data.size(), data.data()) {}
 
+	// upload a permanent static SSBO to the gpu
+	static StaticShaderStorageBufferObject upload(u32 binding, u32 size, const T* ptr = nullptr) {
+		StaticShaderStorageBufferObject sssbo(size, ptr);
+		sssbo.bind(binding);
+		return sssbo;
+	}
+	static StaticShaderStorageBufferObject upload(u32 binding, std::span<const T> data) {
+		return upload(binding, data.size(), data.data());
+	}
+
 public:
 	void bind(u32 binding) const {
 		gl::bindBufferRange(gl::enums::SHADER_STORAGE_BUFFER,

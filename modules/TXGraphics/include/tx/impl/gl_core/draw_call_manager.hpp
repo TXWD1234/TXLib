@@ -59,11 +59,11 @@ using SDCM = SimpleDrawCallManager;
 class MDIDrawCallManager {
 public:
 	struct Command {
-		uint32_t count; // Number of indices to draw
-		uint32_t instanceCount; // Number of instances (0 = skip draw)
-		uint32_t indexBegin; // Offset into the index buffer (in indices, not bytes)
-		int32_t vertexBegin; // Added to each index before fetching from VBO
-		uint32_t instanceBegin; // Base instance offset (often used to index per-draw data)
+		u32 count = 0; // Number of indices to draw
+		u32 instanceCount = 0; // Number of instances (0 = skip draw)
+		u32 indexBegin = 0; // Offset into the index buffer (in indices, not bytes)
+		i32 vertexBegin = 0; // Added to each index before fetching from VBO
+		u32 parameter = 0; // one random u32 that can be assign to any value and read as gl_InstanceBase
 	};
 
 public:
