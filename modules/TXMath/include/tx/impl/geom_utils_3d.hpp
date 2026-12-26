@@ -14,4 +14,50 @@ constexpr vec3 normalize(vec3 v) { return v / length(v); }
 constexpr vec3 normalize(vec3 v, f32 length) { return v / length; }
 constexpr vec3 abs(vec3 v) { return vec3{ std::abs(v.x), std::abs(v.y), std::abs(v.z) }; }
 
+// ################ Transformation Matrices ################
+
+namespace matrix {
+constexpr mat4 translate(vec3 pos) {
+	// clang-format off
+    return mat4::fromRows(
+        vec4{ 1, 0, 0, pos.x },
+        vec4{ 0, 1, 0, pos.y },
+        vec4{ 0, 0, 1, pos.z },
+        vec4{ 0, 0, 0, 1     });
+	// clang-format on
+}
+constexpr mat4 scale(vec3 s) {
+	return mat4::diagonal(vec4{ s, 1.0f });
+}
+constexpr mat4 rotateX(f32 rad) {
+	f32 c = std::cos(rad), s = std::sin(rad);
+	// clang-format off
+    return mat4::fromRows(
+		vec4{ 1,  0,  0,  0 },
+        vec4{ 0,  c, -s,  0 },
+        vec4{ 0,  s,  c,  0 },
+        vec4{ 0,  0,  0,  1 });
+	// clang-format on
+}
+constexpr mat4 rotateY(f32 rad) {
+	f32 c = std::cos(rad), s = std::sin(rad);
+	// clang-format off
+	return mat4::fromRows(
+		vec4{ c,  0,  s,  0 },
+	    vec4{ 0,  1,  0,  0 },
+	    vec4{ -s, 0,  c,  0 },
+	    vec4{ 0,  0,  0,  1 });
+	// clang-format on
+}
+constexpr mat4 rotateZ(f32 rad) {
+	f32 c = std::cos(rad), s = std::sin(rad);
+	// clang-format off
+	return mat4::fromRows(
+		vec4{ c, -s,  0,  0 },
+	    vec4{ s,  c,  0,  0 },
+	    vec4{ 0,  0,  1,  0 },
+	    vec4{ 0,  0,  0,  1 });
+	// clang-format on
+}
+} // namespace matrix
 } // namespace tx
