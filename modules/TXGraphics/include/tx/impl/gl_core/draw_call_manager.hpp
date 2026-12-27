@@ -63,7 +63,7 @@ public:
 		u32 instanceCount = 0; // Number of instances (0 = skip draw)
 		u32 indexBegin = 0; // Offset into the index buffer (in indices, not bytes)
 		i32 vertexBegin = 0; // Added to each index before fetching from VBO
-		u32 parameter = 0; // one random u32 that can be assign to any value and read as gl_InstanceBase
+		u32 parameter = 0; // one random u32 that can be assign to any value and read as gl_BaseInstance
 	};
 
 public:

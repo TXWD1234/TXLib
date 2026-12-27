@@ -14,6 +14,13 @@ constexpr vec3 normalize(vec3 v) { return v / length(v); }
 constexpr vec3 normalize(vec3 v, f32 length) { return v / length; }
 constexpr vec3 abs(vec3 v) { return vec3{ std::abs(v.x), std::abs(v.y), std::abs(v.z) }; }
 
+template <class T, std::floating_point F>
+constexpr Vec<3, T> lerp(Vec<3, T> start, Vec<3, T> end, F t) {
+	return Vec<3, T>(tx::lerp(start.x, end.x, t),
+	                 tx::lerp(start.y, end.y, t),
+	                 tx::lerp(start.z, end.z, t));
+}
+
 // ################ Transformation Matrices ################
 
 namespace matrix {

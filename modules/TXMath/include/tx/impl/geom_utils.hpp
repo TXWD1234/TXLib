@@ -7,6 +7,7 @@
 #include "tx/impl/numeric_utils.hpp"
 #include "tx/type_traits.hpp"
 #include <cmath>
+#include <concepts>
 
 namespace tx {
 
@@ -82,6 +83,11 @@ template <class T>
 constexpr Vec<2, T> clamp(Vec<2, T> val, Vec<2, T> min, Vec<2, T> max) {
 	return Vec<2, T>(std::clamp(val.x, min.x, max.x),
 	                 std::clamp(val.y, min.y, max.y));
+}
+template <class T, std::floating_point F>
+constexpr Vec<2, T> lerp(Vec<2, T> start, Vec<2, T> end, F t) {
+	return Vec<2, T>(tx::lerp(start.x, end.x, t),
+	                 tx::lerp(start.y, end.y, t));
 }
 
 constexpr vec2 selectShortest(vec2 can1, vec2 can2, vec2 origin) {

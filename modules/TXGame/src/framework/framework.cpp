@@ -58,7 +58,7 @@ void Framework::run(std::function<void(Framework&)> update,
 			update(*this);
 		}
 
-		gl::clear(gl::enums::COLOR_BUFFER_BIT);
+		gl::clear(gl::enums::COLOR_BUFFER_BIT | gl::enums::DEPTH_BUFFER_BIT);
 
 		{
 			auto _ = m_stat.render();
@@ -83,9 +83,11 @@ void Framework::applyGLSettings_impl(const RenderParameters& param) {
 		gl::blendFunc(gl::enums::SRC_ALPHA,
 		              gl::enums::ONE_MINUS_SRC_ALPHA);
 	}
-	if (!param.EnableDepthTest) {
+	if (param.EnableDepthTest)
+		gl::enable(gl::enums::DEPTH_TEST);
+	else
 		gl::disable(gl::enums::DEPTH_TEST);
-	}
+
 	glfwSwapInterval(param.EnableVSync); // vsync
 }
 } // namespace tx::gm

@@ -94,4 +94,9 @@ constexpr T powi(T base, u32 exp) noexcept {
 	}
 	return result;
 }
+
+template <tx::numeric T, std::floating_point F>
+constexpr T lerp(T start, T end, F t) noexcept {
+	return start + t * (end - start);
+}
 } // namespace tx
