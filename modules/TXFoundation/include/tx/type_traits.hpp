@@ -12,16 +12,8 @@
 
 namespace tx {
 
-template <class T>
-    requires std::is_enum_v<T>
-inline constexpr std::underlying_type_t<T>
-enumval(T in) noexcept {
-	return static_cast<std::underlying_type_t<T>>(in);
-}
-
 template <class>
 inline constexpr bool false_v = false;
-
 
 // #############################################
 // $$$$$$$$$$$$$$$$ Type Traits $$$$$$$$$$$$$$$$
@@ -242,6 +234,40 @@ using type_list_transform_t = decltype(List::apply(
 
 template <tx::type_list List, template <class...> class Template>
 using type_list_apply_t = typename List::template apply_t<Template>;
+
+template <tx::type_list List>
+struct type_list_homogeneous;
+template <class T, class... O>
+    requires(sizeof...(O) > 1)
+struct type_list_homogeneous<tx::type_list_t<T, O...>> {
+	using type = typename tx::type_list_homogeneous<
+	    tx::type_list_t<O...>>::type;
+	static constexpr bool value =
+	    tx::type_list_homogeneous<tx::type_list_t<O...>>::value &&
+	    std::same_as<T, type>;
+};
+template <class T, class O>
+struct type_list_homogeneous<tx::type_list_t<T, O>> {
+	using type = T;
+	static constexpr bool value = std::same_as<T, O>;
+};
+template <>
+struct type_list_homogeneous<tx::type_list_t<>> {
+	using type = tx::Nothing;
+	static constexpr bool value = true;
+};
+template <class T>
+struct type_list_homogeneous<tx::type_list_t<T>> {
+	using type = T;
+	static constexpr bool value = true;
+};
+template <tx::type_list List>
+inline constexpr bool type_list_homogeneous_v =
+    tx::type_list_homogeneous<List>::value;
+template <tx::type_list List>
+using type_list_homogeneous_t =
+    typename tx::type_list_homogeneous<List>::type;
+
 
 // ################ Arg List ################
 

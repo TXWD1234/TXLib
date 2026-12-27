@@ -3,6 +3,7 @@
 
 #pragma once
 #include "tx/impl/gl_core/basic_gl_utils.hpp"
+#include "tx/enum_utils.hpp"
 #include <concepts>
 #include <span>
 
@@ -139,7 +140,7 @@ private:
 		u32 mipmapLevel = m_useMipmap ? getMipmapLevel_impl(m_dimension) : 1;
 		alloc_impl(m_format, m_dimension, mipmapLevel, m_layerCount);
 	}
-	u32 getMipmapLevel_impl(Coord dimension) {
+	u32 getMipmapLevel_impl(Coord) {
 		return 1; // reserve for later
 	}
 	u32 getFormat_impl(TextureFormat format) {
@@ -150,12 +151,12 @@ private:
 		default: return 0;
 		}
 	}
-	u32 getFormatInternal_impl(TextureFormat format) { return enumval(format); }
+	u32 getFormatInternal_impl(TextureFormat format) { return tx::enumval(format); }
 	void setRules_impl(TextureRule scaleRule, TextureRule xWrapRule, TextureRule yWrapRule) {
-		gl::textureParameteri(m_id, gl::enums::TEXTURE_MAG_FILTER, enumval(scaleRule));
-		gl::textureParameteri(m_id, gl::enums::TEXTURE_MIN_FILTER, enumval(scaleRule));
-		gl::textureParameteri(m_id, gl::enums::TEXTURE_WRAP_S, enumval(xWrapRule));
-		gl::textureParameteri(m_id, gl::enums::TEXTURE_WRAP_T, enumval(yWrapRule));
+		gl::textureParameteri(m_id, gl::enums::TEXTURE_MAG_FILTER, tx::enumval(scaleRule));
+		gl::textureParameteri(m_id, gl::enums::TEXTURE_MIN_FILTER, tx::enumval(scaleRule));
+		gl::textureParameteri(m_id, gl::enums::TEXTURE_WRAP_S, tx::enumval(xWrapRule));
+		gl::textureParameteri(m_id, gl::enums::TEXTURE_WRAP_T, tx::enumval(yWrapRule));
 	}
 };
 } // namespace tx::RenderEngine

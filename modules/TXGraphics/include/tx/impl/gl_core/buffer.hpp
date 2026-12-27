@@ -6,6 +6,7 @@
 #include "tx/impl/data_utils.hpp"
 #include "tx/basic_types.hpp"
 #include "tx/upset.hpp"
+#include "tx/enum_utils.hpp"
 #include <memory>
 #include <concepts>
 #include <span>
@@ -78,7 +79,7 @@ private:
 			"tx::re::StaticBufferObject: Invalid Argument. size must not be 0");
 		m_size = count * sizeof(T);
 		gl::namedBufferStorage(this->m_id, m_size,
-		                       (void*)ptr, enumval(impl::ioMode::Static));
+		                       (void*)ptr, tx::enumval(impl::ioMode::Static));
 	}
 };
 template <class T>
@@ -135,10 +136,10 @@ private:
 		if (count == 0) throw std::runtime_error(
 			"tx::re::DynamicBufferObject: Invalid Argument. size must not be 0");
 		gl::namedBufferStorage(this->m_id, count * sizeof(T),
-		                       (void*)ptr, enumval(impl::ioMode::Dynamic));
+		                       (void*)ptr, tx::enumval(impl::ioMode::Dynamic));
 		m_data = static_cast<T*>(
 		    gl::mapNamedBufferRange(this->m_id, 0, count * sizeof(T),
-			                        enumval(impl::ioMode::Dynamic)));
+			                        tx::enumval(impl::ioMode::Dynamic)));
 		m_size = count;
 	}
 };

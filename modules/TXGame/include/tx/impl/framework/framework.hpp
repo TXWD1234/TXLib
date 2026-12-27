@@ -50,6 +50,9 @@ public:
 		return m_state.accumulator / tickFindInterval_impl();
 	}
 
+	f32 getTickRate() const { return m_param.Tickrate; }
+	void setTickRate(f32 tickRate) { m_param.Tickrate = tickRate; }
+
 	// ---------------- Input ----------------
 
 	Input input() { return impl::framework_makeInput(m_inputContext); }

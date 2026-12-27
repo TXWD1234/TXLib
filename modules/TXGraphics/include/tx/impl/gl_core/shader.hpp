@@ -6,10 +6,10 @@
 #include "tx/basic_types.hpp"
 #include "tx/type_traits.hpp"
 #include "tx/upset.hpp"
+#include "tx/enum_utils.hpp"
 #include <concepts>
 #include <string>
 #include <string_view>
-#include <type_traits>
 
 namespace tx {
 namespace RenderEngine {
@@ -109,7 +109,7 @@ private:
 	void init_impl(
 	    u32 sourceCount, const char* const source[],
 	    const i32* lengths, Func&& f) {
-		m_id = gl::createShader(enumval(type));
+		m_id = gl::createShader(tx::enumval(type));
 		gl::shaderSource(m_id, sourceCount, source, lengths);
 		gl::compileShader(m_id);
 

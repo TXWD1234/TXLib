@@ -3,6 +3,8 @@
 
 #pragma once
 #include "tx/basic_types.hpp"
+#include <concepts>
+#include <vector>
 
 namespace tx {
 // be aware of the dangling reference of the deleted handles
@@ -82,4 +84,4 @@ private:
 			m_handleValues.resize(index + 1);
 	}
 };
-}
+} // namespace tx
