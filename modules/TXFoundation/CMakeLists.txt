@@ -11,6 +11,7 @@ tx_txlib_module(
 		"basic_types.hpp"
 		"build_config.hpp"
 		"exception.hpp"
+		"intrin.hpp"
 )
 
 # target_link_libraries(${TXLib_INSTALLATION_MODULE_NAME} INTERFACE 
