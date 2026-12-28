@@ -6,4 +6,5 @@
 #include "tx/random.hpp"
 #include "tx/bit_trick.hpp"
 #include "tx/handle_system.hpp"
+#include "tx/enum_utils.hpp"
 // IWYU pragma: end_exports
