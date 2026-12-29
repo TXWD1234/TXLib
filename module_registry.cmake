@@ -29,12 +29,6 @@ tx_module_registry_register(
 	TXUtility
 )
 tx_module_registry_register(
-	TXGrid "TXGrid"
-	TXMath
-	TXData
-	TXUtility
-)
-tx_module_registry_register(
 	TXResource "TXResource"
 	TXMath
 	TXData

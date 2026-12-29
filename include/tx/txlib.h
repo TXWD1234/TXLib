@@ -4,7 +4,6 @@
 // IWYU pragma: begin_exports
 #include "tx/math.h"
 #include "tx/json.h"
-#include "tx/grid.h"
 #include "tx/resource.h"
 #include "tx/data.h"
 #include "tx/graphics.h"
