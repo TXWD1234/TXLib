@@ -18,6 +18,7 @@
 #include "tx/impl/hash_set.hpp"
 #include "tx/impl/freelist.hpp"
 #include "tx/impl/parted_view.hpp"
+#include "tx/impl/alternating_buffer.hpp"
 // IWYU pragma: end_exports
 
 /**

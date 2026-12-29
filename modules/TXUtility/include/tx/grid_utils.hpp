@@ -5,88 +5,100 @@
 #include "tx/basic_types.hpp"
 #include "tx/zgrid.hpp"
 #include "tx/impl/geometry.hpp"
+#include <bit>
 
 namespace tx {
-enum class GridDirections : u8 {
-	// clang-format off
-	None        = u8{0x0},
-	Right       = u8{0x1} << 0,
-	TopRight    = u8{0x1} << 1,
-	Top         = u8{0x1} << 2,
-	TopLeft     = u8{0x1} << 3,
-	Left        = u8{0x1} << 4,
-	BottomLeft  = u8{0x1} << 5,
-	Bottom      = u8{0x1} << 6,
-	BottomRight = u8{0x1} << 7
-	// clang-format on
+class GridDirection {
+public:
+	// ================ Definition ================
+
+	using VT = u8; // enum value type
+	enum class Type : VT {
+		// clang-format off
+		Right       = VT{0x1} << 0,
+		TopRight    = VT{0x1} << 1,
+		Top         = VT{0x1} << 2,
+		TopLeft     = VT{0x1} << 3,
+		Left        = VT{0x1} << 4,
+		BottomLeft  = VT{0x1} << 5,
+		Bottom      = VT{0x1} << 6,
+		BottomRight = VT{0x1} << 7,
+		None        = VT{0x0},
+		// clang-format on
+	};
+	using enum Type;
+
+private:
+	static constexpr Type vecToDirTable[3][3] = {
+		// clang-format off
+		{    TopLeft,    Top,    TopRight },
+		{       Left,   None,       Right },
+		{ BottomLeft, Bottom, BottomRight },
+		// clang-format on
+	};
+
+public:
+	// ================ Static Methods ================
+
+	/**
+	 * Right       = 0
+	 * TopRight    = 1
+	 * Top         = 2
+	 * TopLeft     = 3
+	 * Left        = 4
+	 * BottomLeft  = 5
+	 * Bottom      = 6
+	 * BottomRight = 7
+	 * None        = 8
+	 */
+
+	[[nodiscard]] static constexpr u32 toIndex(Type dir) noexcept { return std::countr_zero(static_cast<VT>(dir)); }
+	[[nodiscard]] static constexpr Type fromIndex(u32 idx) noexcept { return static_cast<Type>(VT(1u) << idx); }
+
+	[[nodiscard]] static constexpr ivec2 toVec(Type dir) noexcept {
+		// clang-format off
+		switch (dir) {
+			case Right:       return {  1,  0 };
+			case TopRight:    return {  1,  1 };
+			case Top:         return {  0,  1 };
+			case TopLeft:     return { -1,  1 };
+			case Left:        return { -1,  0 };
+			case BottomLeft:  return { -1, -1 };
+			case Bottom:      return {  0, -1 };
+			case BottomRight: return {  1, -1 };
+			default:          return {  0,  0 };
+		}
+		// clang-format on
+	}
+	/// @param v.x and @param v.y must both be in range of [-1, 1]
+	[[nodiscard]] static constexpr Type fromVec(ivec2 v) noexcept {
+		return vecToDirTable[-v.y + 1][v.x + 1];
+	}
+
+	[[nodiscard]] static constexpr u32 ZGridOffset(u32 cell, Type dir) noexcept {
+		// clang-format off
+		switch (dir) {
+			case Right:       return tx::ZGridIndexComponentAddX(cell, 1) | tx::ZGridIndexComponentY   (cell)   ;
+			case TopRight:    return tx::ZGridIndexComponentAddX(cell, 1) | tx::ZGridIndexComponentAddY(cell, 1);
+			case Top:         return tx::ZGridIndexComponentX   (cell)    | tx::ZGridIndexComponentAddY(cell, 1);
+			case TopLeft:     return tx::ZGridIndexComponentSubX(cell, 1) | tx::ZGridIndexComponentAddY(cell, 1);
+			case Left:        return tx::ZGridIndexComponentSubX(cell, 1) | tx::ZGridIndexComponentY   (cell)   ;
+			case BottomLeft:  return tx::ZGridIndexComponentSubX(cell, 1) | tx::ZGridIndexComponentSubY(cell, 1);
+			case Bottom:      return tx::ZGridIndexComponentX   (cell)    | tx::ZGridIndexComponentSubY(cell, 1);
+			case BottomRight: return tx::ZGridIndexComponentAddX(cell, 1) | tx::ZGridIndexComponentSubY(cell, 1);
+			default:          return cell;
+		}
+		// clang-format on
+	}
+
+public:
+	constexpr GridDirection() noexcept = default;
+	constexpr GridDirection(Type dir) noexcept : m_dir(dir) {}
+	constexpr operator Type() const noexcept { return m_dir; }
+
+private:
+	Type m_dir = Type::None;
 };
 
-/**
- * Note that bit mask semantics are not supported by the following coordinate
- * mapping utilities.
- */
 
-template <GridDirections D>
-[[nodiscard]] consteval ivec2 gridIncrement() noexcept {
-	using enum GridDirections;
-	// clang-format off
-	if      constexpr (D == Right      ) return {  1,  0 };
-	else if constexpr (D == TopRight   ) return {  1,  1 };
-	else if constexpr (D == Top        ) return {  0,  1 };
-	else if constexpr (D == TopLeft    ) return { -1,  1 };
-	else if constexpr (D == Left       ) return { -1,  0 };
-	else if constexpr (D == BottomLeft ) return { -1, -1 };
-	else if constexpr (D == Bottom     ) return {  0, -1 };
-	else if constexpr (D == BottomRight) return {  1, -1 };
-	else                                 return {  0,  0 };
-	// clang-format on
-}
-[[nodiscard]] constexpr ivec2 gridIncrement(GridDirections dir) noexcept {
-	using enum GridDirections;
-	// clang-format off
-	switch (dir) {
-		case Right:       return {  1,  0 };
-		case TopRight:    return {  1,  1 };
-		case Top:         return {  0,  1 };
-		case TopLeft:     return { -1,  1 };
-		case Left:        return { -1,  0 };
-		case BottomLeft:  return { -1, -1 };
-		case Bottom:      return {  0, -1 };
-		case BottomRight: return {  1, -1 };
-		default:          return {  0,  0 };
-	}
-	// clang-format on
-}
-
-template <GridDirections D>
-[[nodiscard]] constexpr u32 ZGridOffset(u32 index) noexcept {
-	using enum GridDirections;
-	// clang-format off
-	if      constexpr (D == Right      ) return tx::ZGridIndexComponentAddX(index, 1) | tx::ZGridIndexComponentY   (index)   ;
-	else if constexpr (D == TopRight   ) return tx::ZGridIndexComponentAddX(index, 1) | tx::ZGridIndexComponentAddY(index, 1);
-	else if constexpr (D == Top        ) return tx::ZGridIndexComponentX   (index)    | tx::ZGridIndexComponentAddY(index, 1);
-	else if constexpr (D == TopLeft    ) return tx::ZGridIndexComponentSubX(index, 1) | tx::ZGridIndexComponentAddY(index, 1);
-	else if constexpr (D == Left       ) return tx::ZGridIndexComponentSubX(index, 1) | tx::ZGridIndexComponentY   (index)   ;
-	else if constexpr (D == BottomLeft ) return tx::ZGridIndexComponentSubX(index, 1) | tx::ZGridIndexComponentSubY(index, 1);
-	else if constexpr (D == Bottom     ) return tx::ZGridIndexComponentX   (index)    | tx::ZGridIndexComponentSubY(index, 1);
-	else if constexpr (D == BottomRight) return tx::ZGridIndexComponentAddX(index, 1) | tx::ZGridIndexComponentSubY(index, 1);
-	else                                 return index;
-	// clang-format on
-}
-[[nodiscard]] constexpr u32 ZGridOffset(u32 index, GridDirections dir) noexcept {
-	using enum GridDirections;
-	// clang-format off
-	switch (dir) {
-		case Right:       return tx::ZGridIndexComponentAddX(index, 1) | tx::ZGridIndexComponentY   (index)   ;
-		case TopRight:    return tx::ZGridIndexComponentAddX(index, 1) | tx::ZGridIndexComponentAddY(index, 1);
-		case Top:         return tx::ZGridIndexComponentX   (index)    | tx::ZGridIndexComponentAddY(index, 1);
-		case TopLeft:     return tx::ZGridIndexComponentSubX(index, 1) | tx::ZGridIndexComponentAddY(index, 1);
-		case Left:        return tx::ZGridIndexComponentSubX(index, 1) | tx::ZGridIndexComponentY   (index)   ;
-		case BottomLeft:  return tx::ZGridIndexComponentSubX(index, 1) | tx::ZGridIndexComponentSubY(index, 1);
-		case Bottom:      return tx::ZGridIndexComponentX   (index)    | tx::ZGridIndexComponentSubY(index, 1);
-		case BottomRight: return tx::ZGridIndexComponentAddX(index, 1) | tx::ZGridIndexComponentSubY(index, 1);
-		default:          return index;
-	}
-	// clang-format on
-}
 } // namespace tx
