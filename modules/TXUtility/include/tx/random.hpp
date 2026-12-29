@@ -3,22 +3,20 @@
 
 #pragma once
 #include "tx/basic_types.hpp"
+#include "tx/type_traits.hpp"
 #include "tx/impl/sorted_array.hpp"
 #include <concepts>
 #include <random>
+#include <array>
 
 namespace tx {
-template <std::integral T>
+template <tx::index T>
 class RandDistBlacklist {
 public:
 	using value_type = T;
 
 	RandDistBlacklist(T min, T max)
 	    : m_dist(min, max), m_range{ min, max } {}
-	RandDistBlacklist(T min, T max, SortedArray<T>& blacklist)
-	    : m_blacklist(blacklist), m_dist(min, max - m_blacklist.size()), m_range{ min, max } {}
-	RandDistBlacklist(T min, T max, SortedArray<T>&& blacklist)
-	    : m_blacklist(std::move(blacklist)), m_dist(min, max - m_blacklist.size()), m_range{ min, max } {}
 	template <tx::input_iterator_value_type<T> It>
 	RandDistBlacklist(T min, T max, It begin, It end)
 	    : m_range{ min, max } {
@@ -34,18 +32,27 @@ public:
 	}
 	RandDistBlacklist() = default;
 
-	void insertBlacklistEntry(T val) {
-		if (m_blacklist.exist(val) || !inRange(val, m_range.min, m_range.max)) return;
-		m_blacklist.insert(val);
+public:
+	// ================ Blacklist Operation ================
+
+	void ban(std::convertible_to<T> auto&&... vals) {
+		m_blacklist.insertMulti([&](auto& inserter) {
+			([this, &inserter](auto val) {
+				if (tx::inRange(val, m_range.min, m_range.max))
+					inserter.insert(static_cast<T>(val));
+			}(vals),
+			 ...);
+		});
+		m_blacklist.unique();
 		rebuildDist_impl();
 	}
-	void insertBlacklistEntry(std::span<const T> vals) {
+	void ban(std::span<const T> vals) {
 		m_blacklist.merge_if(vals, [&](const T& val) { return inRange(val, m_range.min, m_range.max); });
 		m_blacklist.unique();
 		rebuildDist_impl();
 	}
 	template <tx::input_iterator_value_type<T> It>
-	void insertBlacklistEntry(It begin, It end) {
+	void ban(It begin, It end) {
 		m_blacklist.insertMulti([&](auto& inserter) {
 			std::for_each(begin, end, [&](const T& val) {
 				if (inRange(val, m_range.min, m_range.max)) { inserter.insert(val); }
@@ -54,33 +61,32 @@ public:
 		m_blacklist.unique();
 		rebuildDist_impl();
 	}
-	void insertBlacklistEntry(std::initializer_list<T> vals) {
+	void ban(std::initializer_list<T> vals) {
 		m_blacklist.merge_if(vals, [&](const T& val) { return inRange(val, m_range.min, m_range.max); });
 		m_blacklist.unique();
 		rebuildDist_impl();
 	}
-	void ban(T val) { insertBlacklistEntry(val); }
-	void ban(std::span<const T> vals) { insertBlacklistEntry(vals); }
-	void ban(std::initializer_list<T> vals) { insertBlacklistEntry(vals); }
 
-	void removeBlacklistEntry(T val) {
-		auto it = m_blacklist.find(val);
-		if (it == m_blacklist.end()) return;
-		m_blacklist.erase(it);
-		rebuildDist_impl();
+	void unban(std::convertible_to<T> auto&&... vals) {
+		std::array<T, sizeof...(vals)> arr{ static_cast<T>(vals)... };
+		removeBlacklistEntry(arr);
 	}
-	void removeBlacklistEntry(std::span<const T> vals) {
+	void unban(std::span<const T> vals) {
 		m_blacklist.erase(vals);
 		rebuildDist_impl();
 	}
-	void removeBlacklistEntry(std::initializer_list<T> vals) {
+	void unban(std::initializer_list<T> vals) {
 		m_blacklist.erase(vals);
 		rebuildDist_impl();
 	}
 
-	void unban(T val) { removeBlacklistEntry(val); }
-	void unban(std::span<const T> vals) { removeBlacklistEntry(vals); }
-	void unban(std::initializer_list<T> vals) { removeBlacklistEntry(vals); }
+
+	void reset() {
+		m_blacklist.clear();
+		rebuildDist_impl();
+	}
+
+	// ================ Generate ================
 
 	template <std::uniform_random_bit_generator GeneratorT>
 	T operator()(GeneratorT& gen) { // not const because std::uniform_int_distribution::operator() is not const
@@ -96,7 +102,8 @@ private:
 	struct Range_impl {
 		T min = 0, max = 0;
 		std::uniform_int_distribution<T> makeDist_impl(u32 blacklistCount) {
-			return std::uniform_int_distribution<T>(min, max - blacklistCount);
+			return std::uniform_int_distribution<T>(
+			    min, max - static_cast<T>(blacklistCount));
 		}
 	} m_range;
 

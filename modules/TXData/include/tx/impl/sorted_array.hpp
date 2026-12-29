@@ -208,10 +208,14 @@ public:
 	}
 
 	struct Inserter {
-		SortedArray<T>* m_parent;
-		Inserter(SortedArray<T>* parent) : m_parent(parent) {}
+		friend SortedArray;
+
 		void insert(const T& val) { m_parent->m_data.push_back(val); }
 		void insert(T&& val) { m_parent->m_data.push_back(std::move(val)); }
+
+	private:
+		Inserter(SortedArray<T>* parent) : m_parent(parent) {}
+		SortedArray<T>* m_parent;
 	};
 	template <std::invocable<Inserter&> Func>
 	void insertMulti(Func&& f) {
