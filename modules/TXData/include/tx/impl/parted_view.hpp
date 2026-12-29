@@ -6,6 +6,10 @@
 #include <span>
 
 namespace tx {
+/**
+ * Intentionally ignores buffer size for performance reasons.
+ * It is up to the caller to guarantee the validity of the buffer.
+ */
 template <class T>
 class UniformPartedView {
 public:
@@ -20,12 +24,13 @@ public:
 public:
 	using partition = std::span<T>;
 
-	partition at(u32 partIndex) const {
-		return at(partIndex, m_data, m_partSize);
-	}
-	partition operator[](u32 partIndex) const { return at(partIndex); }
+	[[nodiscard]] constexpr partition at(u32 partIndex)
+	    const noexcept { return at(m_data, m_partSize, partIndex); }
+	[[nodiscard]] constexpr partition operator[](u32 partIndex)
+	    const noexcept { return at(partIndex); }
 
-	static partition at(u32 partIndex, T* data, u32 partSize) {
+	[[nodiscard]] constexpr static partition at(
+	    T* data, u32 partSize, u32 partIndex) noexcept {
 		return std::span<T>(data + partIndex * partSize,
 		                    data + partIndex * partSize + partSize);
 	}

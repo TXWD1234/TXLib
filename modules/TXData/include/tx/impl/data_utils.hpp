@@ -278,7 +278,7 @@ constexpr u32 ByteSize = 8;
 
 // @param size must be power of 2
 template <std::unsigned_integral T>
-constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
+[[nodiscard]] constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
 	impl::assert_impl(
 	    [&] { return tx::isPowTwo(size); },
 	    [=] { return std::format(
@@ -287,12 +287,14 @@ constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
 		          size); });
 	return index & (size - (T)1);
 }
+/// assumes @param size is not 0
 template <std::unsigned_integral T>
-constexpr T findWrappedPhysIndex(T index, T size) {
+[[nodiscard]] constexpr T findWrappedPhysIndex(T index, T size) noexcept {
 	return index % size;
 }
+/// assumes @param size is not 0
 template <std::signed_integral T>
-constexpr T findSignedWrappedPhysIndex(T index, T size) noexcept {
+[[nodiscard]] constexpr T findSignedWrappedPhysIndex(T index, T size) noexcept {
 	T rem = index % size;
 	T mask = rem >> (sizeof(T) * CHAR_BIT - 1); // rem < 0 ? 0xFFFFFFFF : 0x0
 	return rem + (size & mask);
