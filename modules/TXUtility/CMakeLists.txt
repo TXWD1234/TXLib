@@ -11,4 +11,5 @@ tx_txlib_module(
 		"handle_system.hpp"
 		"enum_utils.hpp"
 		"zgrid.hpp"
+		"grid_utils.hpp"
 )

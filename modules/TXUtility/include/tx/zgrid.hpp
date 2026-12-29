@@ -22,7 +22,7 @@ inline constexpr u32 ZGridMaskY = 0xAAAAAAAAu; // 1010...
 
 namespace impl {
 // fallback implementation when missing intrinsic support
-// specified to X componnet; for Y component, << 1 the result
+// specified to X component; for Y component, << 1 the result
 [[nodiscard]] constexpr u32 ZGridToComponentBit(u16 scalar) noexcept {
 	u32 v = scalar;
 	v = (v | (v << 8)) & 0x00FF00FFu;
@@ -32,9 +32,9 @@ namespace impl {
 	return v;
 }
 // fallback implementation when missing intrinsic support
-// specified to X componnet; for Y component, >> 1 the parameter
-[[nodiscard]] constexpr u16 ZGridToScalarBit(u32 componenet) noexcept {
-	u32 v = componenet;
+// specified to X component; for Y component, >> 1 the parameter
+[[nodiscard]] constexpr u16 ZGridToScalarBit(u32 component) noexcept {
+	u32 v = component;
 	v &= 0x55555555u;
 	v = (v ^ (v >> 1)) & 0x33333333u;
 	v = (v ^ (v >> 2)) & 0x0F0F0F0Fu;
@@ -108,7 +108,7 @@ template <u32 Mask>
 }
 [[nodiscard]] constexpr uvec2 ZGridToPos(u32 index) noexcept {
 	return uvec2{ ZGridToScalarX(index),
-	              ZGridToScalarY(index >> 1) };
+	              ZGridToScalarY(index) };
 }
 
 // ================ Index Component Arithmetic ================
@@ -121,7 +121,7 @@ template <u32 Mask>
  * Note that ZGridIndexComponent*X/Y also works for isolated component wise
  * operation.
  * *There is one bit-op avoidable overhead for subtraction specifically, but it
- * is so negiligle that it's not even worth worrying.*
+ * is so negligible that it's not even worth worrying.*
  */
 
 [[nodiscard]] constexpr u32 ZGridIndexComponentX(u32 index) noexcept {
@@ -131,20 +131,16 @@ template <u32 Mask>
 	return impl::ZGridIndexComponent<ZGridMaskY>(index);
 }
 [[nodiscard]] constexpr u32 ZGridIndexComponentAddX(u32 index, u16 val) noexcept {
-	val = ZGridToComponentX(val); // auto spread for public api
-	return impl::ZGridIndexComponentAdd<ZGridMaskX>(index, val);
+	return impl::ZGridIndexComponentAdd<ZGridMaskX>(index, ZGridToComponentX(val));
 }
 [[nodiscard]] constexpr u32 ZGridIndexComponentAddY(u32 index, u16 val) noexcept {
-	val = ZGridToComponentY(val); // auto spread for public api
-	return impl::ZGridIndexComponentAdd<ZGridMaskY>(index, val);
+	return impl::ZGridIndexComponentAdd<ZGridMaskY>(index, ZGridToComponentY(val));
 }
 [[nodiscard]] constexpr u32 ZGridIndexComponentSubX(u32 index, u16 val) noexcept {
-	val = ZGridToComponentX(val); // auto spread for public api
-	return impl::ZGridIndexComponentSub<ZGridMaskX>(index, val);
+	return impl::ZGridIndexComponentSub<ZGridMaskX>(index, ZGridToComponentX(val));
 }
 [[nodiscard]] constexpr u32 ZGridIndexComponentSubY(u32 index, u16 val) noexcept {
-	val = ZGridToComponentY(val); // auto spread for public api
-	return impl::ZGridIndexComponentSub<ZGridMaskY>(index, val);
+	return impl::ZGridIndexComponentSub<ZGridMaskY>(index, ZGridToComponentY(val));
 }
 [[nodiscard]] constexpr u32 ZGridIndexComponentApplyX(u32 index, u32 x) noexcept {
 	return impl::ZGridIndexComponentApply<ZGridMaskX>(index, x);
