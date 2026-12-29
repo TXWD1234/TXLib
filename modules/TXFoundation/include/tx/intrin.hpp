@@ -28,21 +28,23 @@ constexpr bool BMI2_Available = true;
 constexpr bool BMI2_Available = false;
 #endif
 
-inline u32 pdep_u32(u32 x, u32 y) {
+inline u32 pdep_u32(u32 value, u32 mask) {
 #ifdef TXLib_PDEP_Available
-	return _pdep_u32(x, y);
-#endif
+	return _pdep_u32(value, mask);
+#else
 	(void)x;
 	(void)y;
 	return 0u;
+#endif
 }
-inline u32 pext_u32(u32 x, u32 y) {
+inline u32 pext_u32(u32 value, u32 mask) {
 #ifdef TXLib_PDEP_Available
-	return _pext_u32(x, y);
-#endif
+	return _pext_u32(value, mask);
+#else
 	(void)x;
 	(void)y;
 	return 0u;
+#endif
 }
 
 } // namespace tx::intrin

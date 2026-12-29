@@ -9,4 +9,6 @@ tx_txlib_module(
 		"random.hpp"
 		"bit_trick.hpp"
 		"handle_system.hpp"
+		"enum_utils.hpp"
+		"zgrid.hpp"
 )

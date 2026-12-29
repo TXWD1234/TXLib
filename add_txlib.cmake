@@ -41,7 +41,7 @@ function(tx_add_txlib)
 	endif()
 
 	if(REQUIRE_REMOTE_DOWNLOAD) # fetch from remote
-		message(VERBOSE "add_txlib.cmake: Fetching TXLib from GitHub")		
+		message(VERBOSE "add_txlib.cmake: Fetching TXLib from GitHub")
 	
 		# resolve version
 		if(ARG_VERSION)

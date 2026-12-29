@@ -19,7 +19,7 @@ struct RGB8 {
 	[[nodiscard]] static constexpr RGB8 from(RGB) noexcept;
 	[[nodiscard]] static constexpr RGB8 from(RGBA) noexcept;
 
-	u8 r, g, b;
+	u8 r{}, g{}, b{};
 	u32 compress() const {
 		// clang-format off
 		return ((u32)r << (sizeof(u8) * 0)) |
@@ -35,7 +35,7 @@ struct RGBA8 {
 	[[nodiscard]] static constexpr RGBA8 from(RGB) noexcept;
 	[[nodiscard]] static constexpr RGBA8 from(RGBA) noexcept;
 
-	u8 r, g, b, a;
+	u8 r{}, g{}, b{}, a{ 255 };
 	u32 compress() const {
 		return ((u32)r << (sizeof(u8) * 0)) |
 		       ((u32)g << (sizeof(u8) * 1)) |
@@ -49,14 +49,14 @@ struct RGB {
 	[[nodiscard]] static constexpr RGB from(RGBA8) noexcept;
 	[[nodiscard]] static constexpr RGB from(RGBA) noexcept;
 
-	f32 r, g, b;
+	f32 r{}, g{}, b{};
 };
 // 0.0 - 1.0
 struct RGBA {
 	[[nodiscard]] static constexpr RGBA from(RGB8) noexcept;
 	[[nodiscard]] static constexpr RGBA from(RGBA8) noexcept;
 	[[nodiscard]] static constexpr RGBA from(RGB) noexcept;
-	f32 r, g, b, a;
+	f32 r{}, g{}, b{}, a{ 1.0f };
 };
 
 namespace impl {
