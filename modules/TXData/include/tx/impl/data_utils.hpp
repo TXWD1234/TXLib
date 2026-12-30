@@ -12,9 +12,61 @@
 #include <memory>
 #include <cstring>
 #include <numeric>
+#include <utility>
 
 namespace tx {
 // ################ General Utilities ################
+
+// ================ Index Arithmetic ================
+
+struct IndexRange {
+	u32 offset = 0;
+	u32 size = 0;
+
+	[[nodiscard]] constexpr u32 begin() const noexcept { return offset; }
+	[[nodiscard]] constexpr u32 end() const noexcept { return offset + size; }
+	[[nodiscard]] constexpr bool empty() const noexcept { return size == 0; }
+
+	[[nodiscard]] constexpr static IndexRange fromBounds(
+	    u32 begin, u32 end) noexcept { return IndexRange{ begin, end - begin }; }
+	[[nodiscard]] constexpr static IndexRange fromSize(
+	    u32 offset, u32 size) noexcept { return IndexRange{ offset, size }; }
+};
+
+template <std::input_iterator It>
+constexpr u32 findIteratorIndex(It begin, It it) {
+	return static_cast<u32>(std::distance(begin, it));
+}
+
+namespace impl {
+inline constexpr u32 ByteSize = 8;
+
+// @param size must be power of 2
+template <std::unsigned_integral T>
+[[nodiscard]] constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
+	impl::assert_impl(
+	    [&] { return tx::isPowTwo(size); },
+	    [=] { return std::format(
+		          "Invalid parameter. Size must be power of 2. "
+		          "size = {}",
+		          size); });
+	return index & (size - (T)1);
+}
+/// assumes @param size is not 0
+template <std::unsigned_integral T>
+[[nodiscard]] constexpr T findWrappedPhysIndex(T index, T size) noexcept {
+	return index % size;
+}
+/// assumes @param size is not 0
+template <std::signed_integral T>
+[[nodiscard]] constexpr T findSignedWrappedPhysIndex(T index, T size) noexcept {
+	T rem = index % size;
+	T mask = rem >> (sizeof(T) * CHAR_BIT - 1); // rem < 0 ? 0xFFFFFFFF : 0x0
+	return rem + (size & mask);
+}
+} // namespace impl
+
+// ================ Memory Management ================
 
 template <class T,
           tx::invocable_r<T*, u32> AllocFunc,
@@ -55,17 +107,61 @@ inline T* resize(
 	    [&](T* ptr, u32 size) { alloc_traits::deallocate(bound_alloc, ptr, size); });
 }
 
-template <std::input_iterator It>
-constexpr u32 findIteratorIndex(It begin, It it) {
-	return static_cast<u32>(std::distance(begin, it));
+// Wrapper function that groups std::uninitialized_move and std::destroy
+// @return the last iterator of the destination
+template <typename InputIt, typename ForwardIt>
+inline ForwardIt uninitialized_relocate(InputIt first, InputIt last, ForwardIt destFirst) {
+	ForwardIt destLast = std::uninitialized_move(first, last, destFirst);
+	std::destroy(first, last);
+	return destLast;
 }
+
+// ================ Raw Memory Methods ================
+
+namespace impl {
+// std::launder(reinterpret_cast<T*>(ptr))
+template <class T>
+inline T* at(u8* ptr) {
+	return std::launder(reinterpret_cast<T*>(ptr));
+}
+// std::launder(reinterpret_cast<const T*>(ptr))
+template <class T>
+inline const T* at(const u8* ptr) {
+	return std::launder(reinterpret_cast<const T*>(ptr));
+}
+// std::bit_cast but for raw pointers
+// memcpy(&ret, ptr, sizeof(T))
+// read only
+template <class T>
+inline T as(const u8* ptr) {
+	T ret;
+	std::memcpy(&ret, ptr, sizeof(T));
+	return ret;
+}
+
+// wrapper of std::construct_at
+template <class T, class... Args>
+    requires std::constructible_from<T, Args...>
+inline T* construct(u8* ptr, Args&&... args) {
+	return std::construct_at(
+	    reinterpret_cast<T*>(ptr), std::forward<Args>(args)...);
+}
+
+template <class T, class... Args>
+    requires std::constructible_from<T, Args...> &&
+	         std::assignable_from<T&, T>
+constexpr T& reconstruct(T& obj, Args&&... args) {
+	return (obj = T(std::forward<Args>(args)...));
+}
+} // namespace impl
+
+// ================ Algorithms ================
 
 namespace impl {
 template <class CompFunc, class AT, class BT>
 concept comparison_func =
     tx::invocable_r<CompFunc, bool, const BT&, const AT&> &&
     tx::invocable_r<CompFunc, bool, const AT&, const BT&>;
-
 template <class AT, class BT, comparison_func<AT, BT> CompFunc>
 constexpr bool isSame(const AT& a, const BT& b, CompFunc&& cmp) {
 	return !cmp(a, b) && !cmp(b, a);
@@ -86,19 +182,30 @@ constexpr u32 binarySearch(
 	return InvalidU32;
 }
 
-struct IndexRange {
-	u32 offset = 0;
-	u32 size = 0;
+// ---------------- Unordered Remove ----------------
+// swap-and-pop
 
-	[[nodiscard]] constexpr u32 begin() const noexcept { return offset; }
-	[[nodiscard]] constexpr u32 end() const noexcept { return offset + size; }
-	[[nodiscard]] constexpr bool empty() const noexcept { return size == 0; }
+/// @return new size
+template <class T>
+    requires std::movable<T>
+constexpr u32 uremove(T* ptr, u32 size, u32 index) {
+	std::swap(ptr[size - 1], ptr[index]);
+	return size - 1;
+}
 
-	[[nodiscard]] constexpr static IndexRange fromBounds(
-	    u32 begin, u32 end) noexcept { return IndexRange{ begin, end - begin }; }
-	[[nodiscard]] constexpr static IndexRange fromSize(
-	    u32 offset, u32 size) noexcept { return IndexRange{ offset, size }; }
-};
+/// remove one of the value
+/// no-op if value does not exist; return @param size
+/// @return new size
+template <class T>
+    requires std::movable<T>
+constexpr u32 uremoveValue(T* ptr, u32 size, const T& val) {
+	auto it = std::find(ptr, ptr + size, val);
+	if (it == ptr + size) return size;
+	return uremove(
+	    ptr, size, tx::findIteratorIndex(ptr, it));
+}
+
+// ================ Alignment ================
 
 constexpr size_t CacheLineSize = 64;
 
@@ -163,6 +270,9 @@ constexpr u8* lastAlign(u8* ptr) {
 	return lastAlign(ptr, alignof(T));
 }
 
+// ################ Utilities ################
+
+// ================ Consume Buffer ================
 namespace impl {
 template <class T>
     requires(!std::same_as<T, u8>)
@@ -208,6 +318,7 @@ constexpr std::span<T> consumeBuffer(std::span<T>& buffer, u32 count) {
 	return old;
 }
 
+// ================ PSA ================
 /**
  * --- PSA Terminology ---
  * Inclusive PSA
@@ -230,81 +341,4 @@ constexpr u32 psaDiff(const tx::index_array auto& array, u32 index) {
 constexpr IndexRange psaRange(const tx::index_array auto& array, u32 index) {
 	return IndexRange::fromBounds(array[index], array[index + 1]);
 }
-
-
-
-// ################ STL Addon ################
-
-// Wrapper function that groups std::uninitialized_move and std::destroy
-// @return the last iterator of the destination
-template <typename InputIt, typename ForwardIt>
-inline ForwardIt uninitialized_relocate(InputIt first, InputIt last, ForwardIt destFirst) {
-	ForwardIt destLast = std::uninitialized_move(first, last, destFirst);
-	std::destroy(first, last);
-	return destLast;
-}
-
-// ################ TXData Implementation Utilities ################
-namespace impl {
-// std::launder(reinterpret_cast<T*>(ptr))
-template <class T>
-inline T* at(u8* ptr) {
-	return std::launder(reinterpret_cast<T*>(ptr));
-}
-// std::launder(reinterpret_cast<const T*>(ptr))
-template <class T>
-inline const T* at(const u8* ptr) {
-	return std::launder(reinterpret_cast<const T*>(ptr));
-}
-// std::bit_cast but for raw pointers
-// memcpy(&ret, ptr, sizeof(T))
-// read only
-template <class T>
-inline T as(const u8* ptr) {
-	T ret;
-	std::memcpy(&ret, ptr, sizeof(T));
-	return ret;
-}
-
-// wrapper of std::construct_at
-template <class T, class... Args>
-    requires std::constructible_from<T, Args...>
-inline T* construct(u8* ptr, Args&&... args) {
-	return std::construct_at(
-	    reinterpret_cast<T*>(ptr), std::forward<Args>(args)...);
-}
-
-constexpr u32 ByteSize = 8;
-
-// @param size must be power of 2
-template <std::unsigned_integral T>
-[[nodiscard]] constexpr T findPowTwoWrappedPhysIndex(T index, T size) {
-	impl::assert_impl(
-	    [&] { return tx::isPowTwo(size); },
-	    [=] { return std::format(
-		          "Invalid parameter. Size must be power of 2. "
-		          "size = {}",
-		          size); });
-	return index & (size - (T)1);
-}
-/// assumes @param size is not 0
-template <std::unsigned_integral T>
-[[nodiscard]] constexpr T findWrappedPhysIndex(T index, T size) noexcept {
-	return index % size;
-}
-/// assumes @param size is not 0
-template <std::signed_integral T>
-[[nodiscard]] constexpr T findSignedWrappedPhysIndex(T index, T size) noexcept {
-	T rem = index % size;
-	T mask = rem >> (sizeof(T) * CHAR_BIT - 1); // rem < 0 ? 0xFFFFFFFF : 0x0
-	return rem + (size & mask);
-}
-
-template <class T, class... Args>
-    requires std::constructible_from<T, Args...> &&
-	         std::assignable_from<T&, T>
-constexpr T& reconstruct(T& obj, Args&&... args) {
-	return (obj = T(std::forward<Args>(args)...));
-}
-} // namespace impl
 } // namespace tx
