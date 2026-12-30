@@ -23,6 +23,9 @@ tx_txlib_module(
 		"allocator.hpp"
 		"overlay.hpp"
 		"parted_view.hpp"
+		"container_viewing_interface.hpp"
+		"alternating_buffer.hpp"
+		"consume_array.hpp"
 	SOURCES
 		"parted_arr.cpp"
 )
