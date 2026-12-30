@@ -42,7 +42,7 @@ public:
 	}
 
 	[[nodiscard]] constexpr u32 size() const { return m_state.back; }
-	[[nodiscard]] constexpr bool empty() const { return m_state.back; }
+	[[nodiscard]] constexpr bool empty() const { return !m_state.back; }
 	[[nodiscard]] constexpr u32 capacity() const { return m_state.data.size; }
 
 private:

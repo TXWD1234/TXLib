@@ -21,16 +21,20 @@ constexpr std::bernoulli_distribution& randDistAlter(
 }
 template <class T>
 constexpr std::uniform_int_distribution<T>& randDistAlter(
-    std::uniform_int_distribution<T>& dist, T min, T max) {
+    std::uniform_int_distribution<T>& dist,
+    std::convertible_to<T> auto min,
+    std::convertible_to<T> auto max) {
 	dist.param(typename std::uniform_int_distribution<T>::
-	               param_type(min, max));
+	               param_type(static_cast<T>(min), static_cast<T>(max)));
 	return dist;
 }
 template <class T>
 constexpr std::uniform_real_distribution<T>& randDistAlter(
-    std::uniform_real_distribution<T>& dist, T min, T max) {
+    std::uniform_real_distribution<T>& dist,
+    std::convertible_to<T> auto min,
+    std::convertible_to<T> auto max) {
 	dist.param(typename std::uniform_real_distribution<T>::
-	               param_type(min, max));
+	               param_type(static_cast<T>(min), static_cast<T>(max)));
 	return dist;
 }
 
@@ -45,17 +49,11 @@ public:
 	    : m_dist(min, max), m_range{ min, max } {}
 	template <tx::input_iterator_value_type<T> It>
 	RandDistBlacklist(T min, T max, It begin, It end)
-	    : m_range{ min, max } {
-		insertBlacklistEntry(begin, end);
-	}
+	    : m_range{ min, max } { ban(begin, end); }
 	RandDistBlacklist(T min, T max, std::span<const T> blacklist)
-	    : m_range{ min, max } {
-		insertBlacklistEntry(blacklist);
-	}
+	    : m_range{ min, max } { ban(blacklist); }
 	RandDistBlacklist(T min, T max, std::initializer_list<T> blacklist)
-	    : m_range{ min, max } {
-		insertBlacklistEntry(blacklist);
-	}
+	    : m_range{ min, max } { ban(blacklist); }
 	RandDistBlacklist() = default;
 
 public:
@@ -192,9 +190,9 @@ public:
 		return temp;
 	}
 
-	[[nodiscard]] constexpr u32 size() const { return m_data.size(); }
+	[[nodiscard]] constexpr u32 availableCount() const { return m_data.size(); }
 	[[nodiscard]] constexpr bool empty() const { return m_data.empty(); }
-	[[nodiscard]] constexpr u32 capacity() const { return m_data.capacity(); }
+	[[nodiscard]] constexpr u32 candidateCount() const { return m_data.capacity(); }
 
 private:
 	tx::ConsumeArrayOverlay<T> m_data;
@@ -202,4 +200,9 @@ private:
 };
 template <class T>
 using uniform_element_distribution_consume = RandDistConsume<T>;
+
+/**
+ * TODO:
+ * RandDistDynamic* - index array / psa mapping each element for O(1) generate
+ */
 } // namespace tx

@@ -37,6 +37,8 @@ public:
 	static const GridDirection BottomRight;
 	static const GridDirection None;
 
+	static const GridDirection Array[8];
+
 private:
 	static constexpr Enum vecToDirTable[3][3] = {
 		// clang-format off
@@ -154,5 +156,16 @@ inline constexpr GridDirection GridDirection::Bottom      = { Enum::Bottom      
 inline constexpr GridDirection GridDirection::BottomRight = { Enum::BottomRight };
 inline constexpr GridDirection GridDirection::None        = { Enum::None        };
 // clang-format on
+
+inline constexpr GridDirection GridDirection::Array[8] = {
+	Right,
+	TopRight,
+	Top,
+	TopLeft,
+	Left,
+	BottomLeft,
+	Bottom,
+	BottomRight,
+};
 
 } // namespace tx
