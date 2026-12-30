@@ -5,11 +5,37 @@
 #include "tx/basic_types.hpp"
 #include "tx/type_traits.hpp"
 #include "tx/impl/sorted_array.hpp"
+#include "tx/impl/consume_array.hpp"
 #include <concepts>
 #include <random>
 #include <array>
 
 namespace tx {
+
+// ################ General Utilities ################
+
+constexpr std::bernoulli_distribution& randDistAlter(
+    std::bernoulli_distribution& dist, f32 probability) {
+	dist.param(std::bernoulli_distribution::param_type(probability));
+	return dist;
+}
+template <class T>
+constexpr std::uniform_int_distribution<T>& randDistAlter(
+    std::uniform_int_distribution<T>& dist, T min, T max) {
+	dist.param(typename std::uniform_int_distribution<T>::
+	               param_type(min, max));
+	return dist;
+}
+template <class T>
+constexpr std::uniform_real_distribution<T>& randDistAlter(
+    std::uniform_real_distribution<T>& dist, T min, T max) {
+	dist.param(typename std::uniform_real_distribution<T>::
+	               param_type(min, max));
+	return dist;
+}
+
+// ################ Blacklist ################
+
 template <tx::index T>
 class RandDistBlacklist {
 public:
@@ -80,20 +106,32 @@ public:
 		rebuildDist_impl();
 	}
 
-
-	void reset() {
+	void unbanAll() {
 		m_blacklist.clear();
 		rebuildDist_impl();
 	}
 
+	u32 candidateCount() const { return m_range.max - m_range.min + 1; }
+	u32 banCount() const { return m_blacklist.size(); }
+	u32 availableCount() const { return candidateCount() - banCount(); }
+
 	// ================ Generate ================
 
-	template <std::uniform_random_bit_generator GeneratorT>
-	T operator()(GeneratorT& gen) { // not const because std::uniform_int_distribution::operator() is not const
+	// not const because std::uniform_int_distribution::operator() is not const
+	template <std::uniform_random_bit_generator GT>
+	T operator()(GT& gen) {
 		T result = m_dist(gen);
 		u32 begin = 0;
 		while (marchBlacklist_impl(result, begin)) {}
 		return result + static_cast<T>(begin);
+	}
+
+	// generate and ban
+	template <std::uniform_random_bit_generator GT>
+	T consume(GT& gen) {
+		T ret = this->operator()(gen);
+		ban(ret);
+		return ret;
 	}
 
 private:
@@ -134,7 +172,34 @@ private:
 		m_dist = m_range.makeDist_impl(m_blacklist.size());
 	}
 };
-
 template <class T>
 using uniform_int_distribution_blacklist = RandDistBlacklist<T>;
+
+// ################ Consume ################
+
+template <class T>
+    requires std::movable<T>
+class RandDistConsume {
+public:
+	RandDistConsume(std::span<T> elements)
+	    : m_data(elements), m_dist(0, elements.size() - 1) {}
+
+	template <std::uniform_random_bit_generator GT>
+	[[nodiscard]] T operator()(GT& gen) {
+		u32 index = m_dist(gen);
+		T temp = m_data.consume(index);
+		tx::randDistAlter(m_dist, 0, m_data.size() - 1);
+		return temp;
+	}
+
+	[[nodiscard]] constexpr u32 size() const { return m_data.size(); }
+	[[nodiscard]] constexpr bool empty() const { return m_data.empty(); }
+	[[nodiscard]] constexpr u32 capacity() const { return m_data.capacity(); }
+
+private:
+	tx::ConsumeArrayOverlay<T> m_data;
+	std::uniform_int_distribution<u32> m_dist;
+};
+template <class T>
+using uniform_element_distribution_consume = RandDistConsume<T>;
 } // namespace tx
